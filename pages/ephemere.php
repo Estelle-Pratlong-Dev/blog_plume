@@ -33,10 +33,19 @@ header('Cache-Control: no-store');
     <?php if ($site['public_url'] !== ''): ?>
         <link rel="canonical" href="<?= e(rtrim($site['public_url'], '/') . '/pages/ephemere.php') ?>">
     <?php endif; ?>
-    <link rel="icon" href="<?= e(url('img/identite/favicon.svg')) ?>" type="image/svg+xml">
-    <link rel="apple-touch-icon" sizes="180x180" href="<?= e(url('img/identite/apple-touch-icon.png')) ?>">
-    <link rel="stylesheet" href="<?= e(url('css/styles.css') . '?v=' . filemtime(__DIR__ . '/../css/styles.css')) ?>">
-    <link rel="stylesheet" href="<?= e(url('css/ephemere.css') . '?v=' . filemtime(__DIR__ . '/../css/ephemere.css')) ?>">
+    <link rel="icon" href="<?= e(url('assets/img/identite/favicon.svg')) ?>" type="image/svg+xml">
+    <link rel="apple-touch-icon" sizes="180x180" href="<?= e(url('assets/img/identite/apple-touch-icon.png')) ?>">
+    <link rel="stylesheet" href="<?= e(ressource('assets/css/styles.css')) ?>">
+    <link rel="stylesheet" href="<?= e(ressource('assets/css/ephemere.css')) ?>">
+    <!-- ======================== APERÇU DES LIENS PARTAGÉS ======================== -->
+    <?php if ($site['public_url'] !== ''): ?>
+        <meta property="og:type" content="website">
+        <meta property="og:locale" content="fr_FR">
+        <meta property="og:title" content="De moi en mois — <?= e($site['name']) ?>">
+        <meta property="og:description" content="Les histoires de l’Avent, les invités du mois et les rendez-vous de passage de L . Yann.">
+        <meta property="og:url" content="<?= e(rtrim($site['public_url'], '/') . '/pages/ephemere.php') ?>">
+        <?php require __DIR__ . '/../includes/partage-social.php'; ?>
+    <?php endif; ?>
 </head>
 <body>
     <?php require __DIR__ . '/../includes/header.php'; ?>
@@ -85,7 +94,7 @@ header('Cache-Control: no-store');
                     <?php endfor; ?>
                 </ol>
                 <section class="christmas-invitation" aria-labelledby="titre-invitation-noel">
-                    <img class="christmas-invitation-decoration" src="<?= e(url('img/decorations/noel-sapin-renverse-cadeaux.svg')) ?>" width="132" height="120" alt="">
+                    <img class="christmas-invitation-decoration" src="<?= e(url('assets/img/decorations/noel-sapin-renverse-cadeaux.svg')) ?>" width="132" height="120" alt="">
                     <h3 id="titre-invitation-noel">Et si vous profitiez de ces 24 jours pour écrire votre propre histoire de Noël ?</h3>
                     <p>Que vous pourriez lire ou conter à vos proches et à vos amis<br>au pied du sapin le 25 décembre ?</p>
                     <p><strong>A vos plumes !</strong></p>
@@ -109,6 +118,6 @@ header('Cache-Control: no-store');
         <?php endif; ?>
     </main>
     <?php require __DIR__ . '/../includes/footer.php'; ?>
-    <script src="<?= e(url('js/script.js')) ?>" defer></script>
+    <script src="<?= e(ressource('assets/js/script.js')) ?>" defer></script>
 </body>
 </html>

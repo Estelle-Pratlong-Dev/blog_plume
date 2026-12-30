@@ -21,10 +21,13 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=308,L,NE]
 # Fichiers de travail, configuration Git et sauvegardes hors accès public.
 RewriteRule (^|/)(\.git|\.env[^/]*)(/|$) - [F,L,NC]
 
-RewriteRule ^(?:config|includes|data|storage|tools|__MACOSX|Estelle|PHOTOS[^/]*|TEXTES[^/]*)(?:/|$) - [F,L,NC]
+RewriteRule ^(?:config|includes|data|storage|tools|docs|__MACOSX|Estelle|PHOTOS[^/]*|TEXTES[^/]*)(?:/|$) - [F,L,NC]
 
 # Composants internes de l’administration : jamais de point d’entrée HTTP.
 RewriteRule ^admin/(?:[^/]+/)*_[^/]*(?:/|$) - [F,L,NC]
+
+# Compatibilité des anciennes ressources, y compris les liens partagés et les caches.
+RewriteRule ^(css|js|fonts|img)/(.*)$ assets/$1/$2 [R=301,L]
 
 # Compatibilité des anciens liens, requêtes conservées par Apache.
 RewriteRule ^(ephemere|microfictions|nouvelles|feuilleton|romans|contact|a-propos|lecture)\.php$ pages/$1.php [R=301,L]

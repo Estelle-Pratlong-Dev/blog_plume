@@ -11,10 +11,19 @@ function e(?string $value): string
 // Base stable, y compris depuis pages/obligatoires/ et admin/.
 function url(string $path = ''): string
 {
+    // Les anciens chemins conservés dans la configuration pointent vers les ressources déplacées.
+    $path = preg_replace('#^(css|js|fonts|img)/#', 'assets/$1/', $path);
     $directory = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/index.php'));
     $base = preg_replace('#/(?:pages|admin)(?:/.*)?$#', '', $directory);
     $base = $base === '/' || $base === '.' ? '' : rtrim($base, '/');
     return $base . '/' . ltrim($path, '/');
+}
+
+// Version automatique des CSS et scripts, indépendante de la profondeur de la page.
+function ressource(string $path): string
+{
+    $filename = __DIR__ . '/../' . $path;
+    return url($path) . '?v=' . filemtime($filename);
 }
 
 if (!$site['production']) {

@@ -63,6 +63,7 @@ Lecture et pages éditoriales
 Confort de lecture : réglage propre aux œuvres, sans réduire la taille sur mobile
 ***************************************************************/
 .reading-text {
+    --editable-font-size: calc(1.25rem * var(--reading-scale, 1));
     text-align: justify;
     hyphens: auto;
     font-size: calc(1.25rem * var(--reading-scale, 1));
@@ -120,10 +121,11 @@ Confort de lecture : réglage propre aux œuvres, sans réduire la taille sur mo
 }
 
 .reading-text--monthly .story-illustration img {
-    display: block;
-    width: min(100%, 19rem);
+    width: auto;
+    max-width: 100%;
     height: auto;
-    margin: 0;
+    margin-inline: auto;
+    object-fit: contain;
 }
 
 .reading-text h2 {
@@ -198,7 +200,7 @@ Dissuasion de la copie : ne remplace pas une protection juridique.
 }
 
 /***************************************************************
-Illustration d’ouverture : composition éditoriale, sans gêner la lecture
+Illustrations de tous les récits : format d’origine conservé, sans rognage
 ***************************************************************/
 .story-illustration {
     margin: 0 0 2rem;
@@ -207,17 +209,10 @@ Illustration d’ouverture : composition éditoriale, sans gêner la lecture
 }
 
 .story-illustration img {
-    width: 100%;
-    height: auto;
-    max-height: 520px;
-    object-fit: cover;
-    object-position: center;
-}
-
-/* Un visuel d’inspiration fourni dans Word reste visible en entier. */
-.story-illustration--reference img {
     width: auto;
     max-width: 100%;
+    height: auto;
     margin-inline: auto;
     object-fit: contain;
 }
+

@@ -74,5 +74,5 @@ require __DIR__ . '/_entete.php';
                 </tbody>
             </table>
         </div>
-        <script src="<?= e(url('js/admin-liste.js') . '?v=' . filemtime(__DIR__ . '/../js/admin-liste.js')) ?>" defer></script>
+        <script src="<?= e(ressource('assets/js/admin-liste.js')) ?>" defer></script>
 <?php require __DIR__ . '/_pied.php'; ?>

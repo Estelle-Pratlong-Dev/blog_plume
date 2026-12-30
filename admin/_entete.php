@@ -10,13 +10,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title><?= e($adminTitle) ?> — Administration</title>
-    <link rel="icon" href="<?= e(url('img/identite/favicon.svg')) ?>" type="image/svg+xml">
-    <link rel="apple-touch-icon" sizes="180x180" href="<?= e(url('img/identite/apple-touch-icon.png')) ?>">
-    <link rel="stylesheet" href="<?= e(url('css/styles.css') . '?v=' . filemtime(__DIR__ . '/../css/styles.css')) ?>">
-    <?php if (!empty($editorScript)): ?>
-        <link rel="stylesheet" href="<?= e(url('css/lecture.css') . '?v=' . filemtime(__DIR__ . '/../css/lecture.css')) ?>">
+    <?php if (!$authenticated && $site['public_url'] !== ''): ?>
+        <!-- Aperçu du lien de connexion ; aucun contenu privé n’est exposé. -->
+        <meta property="og:type" content="website">
+        <meta property="og:locale" content="fr_FR">
+        <meta property="og:title" content="Espace privé — <?= e($site['name']) ?>">
+        <meta property="og:description" content="Connexion à l’espace de publication de L . Yann.">
+        <meta property="og:url" content="<?= e(rtrim($site['public_url'], '/') . '/admin/connexion.php') ?>">
+        <?php
+        $socialImageVariant = 'admin';
+        require __DIR__ . '/../includes/partage-social.php';
+        unset($socialImageVariant);
+        ?>
     <?php endif; ?>
-    <link rel="stylesheet" href="<?= e(url('css/admin.css') . '?v=' . filemtime(__DIR__ . '/../css/admin.css')) ?>">
+    <link rel="icon" href="<?= e(url('assets/img/identite/favicon.svg')) ?>" type="image/svg+xml">
+    <link rel="apple-touch-icon" sizes="180x180" href="<?= e(url('assets/img/identite/apple-touch-icon.png')) ?>">
+    <link rel="stylesheet" href="<?= e(ressource('assets/css/styles.css')) ?>">
+    <?php if (!empty($editorScript)): ?>
+        <link rel="stylesheet" href="<?= e(ressource('assets/css/lecture.css')) ?>">
+    <?php endif; ?>
+    <link rel="stylesheet" href="<?= e(ressource('assets/css/admin.css')) ?>">
 </head>
 <body class="admin-body">
     <!-- ======================== NAVIGATION D’ADMINISTRATION ======================== -->

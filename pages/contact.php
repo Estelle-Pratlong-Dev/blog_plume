@@ -51,10 +51,19 @@ require __DIR__ . '/../includes/contact-envoi.php';
     <?php if ($site['public_url'] !== ''): ?>
         <link rel="canonical" href="<?= e(rtrim($site['public_url'], '/') . '/pages/contact.php') ?>">
     <?php endif; ?>
-    <link rel="icon" href="<?= e(url('img/identite/favicon.svg')) ?>" type="image/svg+xml">
-    <link rel="apple-touch-icon" sizes="180x180" href="<?= e(url('img/identite/apple-touch-icon.png')) ?>">
-    <link rel="stylesheet" href="<?= e(url('css/styles.css') . '?v=' . filemtime(__DIR__ . '/../css/styles.css')) ?>">
-    <link rel="stylesheet" href="<?= e(url('css/contact.css') . '?v=' . filemtime(__DIR__ . '/../css/contact.css')) ?>">
+    <link rel="icon" href="<?= e(url('assets/img/identite/favicon.svg')) ?>" type="image/svg+xml">
+    <link rel="apple-touch-icon" sizes="180x180" href="<?= e(url('assets/img/identite/apple-touch-icon.png')) ?>">
+    <link rel="stylesheet" href="<?= e(ressource('assets/css/styles.css')) ?>">
+    <link rel="stylesheet" href="<?= e(ressource('assets/css/contact.css')) ?>">
+    <!-- ======================== APERÇU DES LIENS PARTAGÉS ======================== -->
+    <?php if ($site['public_url'] !== ''): ?>
+        <meta property="og:type" content="website">
+        <meta property="og:locale" content="fr_FR">
+        <meta property="og:title" content="Contact — <?= e($site['name']) ?>">
+        <meta property="og:description" content="Retrouvez les informations pour entrer en contact avec L . Yann.">
+        <meta property="og:url" content="<?= e(rtrim($site['public_url'], '/') . '/pages/contact.php') ?>">
+        <?php require __DIR__ . '/../includes/partage-social.php'; ?>
+    <?php endif; ?>
 </head>
 <body>
     <?php require __DIR__ . '/../includes/header.php'; ?>
@@ -152,7 +161,7 @@ require __DIR__ . '/../includes/contact-envoi.php';
         </section>
     </main>
     <?php require __DIR__ . '/../includes/footer.php'; ?>
-    <script src="<?= e(url('js/script.js')) ?>" defer></script>
-    <script src="<?= e(url('js/contact.js') . '?v=' . filemtime(__DIR__ . '/../js/contact.js')) ?>" defer></script>
+    <script src="<?= e(ressource('assets/js/script.js')) ?>" defer></script>
+    <script src="<?= e(ressource('assets/js/contact.js')) ?>" defer></script>
 </body>
 </html>

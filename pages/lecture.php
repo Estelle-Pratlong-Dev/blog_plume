@@ -3,6 +3,7 @@ require_once __DIR__ . '/../includes/bootstrap.php';
 $isAdminPreview = $isAdminPreview ?? false;
 $currentPage = 'lecture.php';
 require_once __DIR__ . '/../includes/contenus.php';
+require_once __DIR__ . '/../includes/images-texte.php';
 header($isAdminPreview ? 'Cache-Control: no-store, private' : 'Cache-Control: no-store');
 $textes = tous_textes();
 $slug = is_string($_GET['texte'] ?? null) ? $_GET['texte'] : '';
@@ -41,12 +42,8 @@ if ($isAdminPreview) {
     $returnLabel = 'Retour à l’accueil';
 }
 // Conserver les séparations Word sans leur donner la hauteur d’une ligne de texte.
-$readingHtml = preg_replace_callback('/<p\b[^>]*>(.*?)<\/p>/is', static function (array $paragraph): string {
-    $plain = html_entity_decode(strip_tags($paragraph[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-    return preg_match('/^[\s\x{00A0}\x{200B}]*$/u', $plain)
-        ? '<p class="reading-gap" aria-hidden="true"></p>'
-        : $paragraph[0];
-}, nettoyer_contenu($text['contenu']));
+$readingHtml = normaliser_espacement_paragraphes(nettoyer_contenu($text['contenu']));
+$readingHtml = afficher_images_contenu($readingHtml, $text, $isAdminPreview);
 $imageSlot = '<p>[[illustration]]</p>';
 $hasImageSlot = $isMonthlyPage && str_contains($readingHtml, $imageSlot);
 ?>
@@ -61,10 +58,19 @@ $hasImageSlot = $isMonthlyPage && str_contains($readingHtml, $imageSlot);
     <?php if (!$isAdminPreview && $site['public_url'] !== ''): ?>
         <link rel="canonical" href="<?= e(rtrim($site['public_url'], '/') . '/pages/lecture.php?texte=' . rawurlencode($slug)) ?>">
     <?php endif; ?>
-    <link rel="icon" href="<?= e(url('img/identite/favicon.svg')) ?>" type="image/svg+xml">
-    <link rel="apple-touch-icon" sizes="180x180" href="<?= e(url('img/identite/apple-touch-icon.png')) ?>">
-    <link rel="stylesheet" href="<?= e(url('css/styles.css') . '?v=' . filemtime(__DIR__ . '/../css/styles.css')) ?>">
-    <link rel="stylesheet" href="<?= e(url('css/lecture.css') . '?v=' . filemtime(__DIR__ . '/../css/lecture.css')) ?>">
+    <link rel="icon" href="<?= e(url('assets/img/identite/favicon.svg')) ?>" type="image/svg+xml">
+    <link rel="apple-touch-icon" sizes="180x180" href="<?= e(url('assets/img/identite/apple-touch-icon.png')) ?>">
+    <link rel="stylesheet" href="<?= e(ressource('assets/css/styles.css')) ?>">
+    <link rel="stylesheet" href="<?= e(ressource('assets/css/lecture.css')) ?>">
+    <!-- ======================== APERÇU DES LIENS PARTAGÉS ======================== -->
+    <?php if (!$isAdminPreview && $site['public_url'] !== ''): ?>
+        <meta property="og:type" content="article">
+        <meta property="og:locale" content="fr_FR">
+        <meta property="og:title" content="<?= e($text['titre']) ?> — <?= e($site['name']) ?>">
+        <meta property="og:description" content="<?= e($text['introduction'] ?: $text['titre']) ?>">
+        <meta property="og:url" content="<?= e(rtrim($site['public_url'], '/') . '/pages/lecture.php?texte=' . rawurlencode($slug)) ?>">
+        <?php require __DIR__ . '/../includes/partage-social.php'; ?>
+    <?php endif; ?>
 </head>
 <body>
     <?php require __DIR__ . '/../includes/header.php'; ?>
@@ -134,7 +140,7 @@ $hasImageSlot = $isMonthlyPage && str_contains($readingHtml, $imageSlot);
         </article>
     </main>
     <?php require __DIR__ . '/../includes/footer.php'; ?>
-    <script src="<?= e(url('js/script.js')) ?>" defer></script>
-    <script src="<?= e(url('js/lecture.js') . '?v=' . filemtime(__DIR__ . '/../js/lecture.js')) ?>" defer></script>
+    <script src="<?= e(ressource('assets/js/script.js')) ?>" defer></script>
+    <script src="<?= e(ressource('assets/js/lecture.js')) ?>" defer></script>
 </body>
 </html>

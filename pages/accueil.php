@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../includes/contenus.php';
+require_once __DIR__ . '/../includes/images-texte.php';
 $currentPage = 'index.php';
 $now = horloge_publication($site);
 $monthlyPages = pages_mensuelles(textes_publics($site, $now));
@@ -26,13 +27,12 @@ $showAdventPreview = calendrier_avent_en_cours($site, $now)
         <meta property="og:title" content="<?= e($site['name']) ?> — Le blog littéraire de <?= e($site['author']) ?>">
         <meta property="og:description" content="Découvrez les micro-fictions, nouvelles et romans de L . Yann. Un blog littéraire pour lire à son rythme et partager des histoires au fil des mois.">
         <meta property="og:url" content="<?= e(rtrim($site['public_url'], '/') . '/') ?>">
-        <meta property="og:image" content="<?= e(rtrim($site['public_url'], '/') . '/img/ambiance/bureau-printemps.jpg') ?>">
-        <meta property="og:image:alt" content="Livres et tasse devant une fenêtre ouverte sur un paysage printanier">
+        <?php require __DIR__ . '/../includes/partage-social.php'; ?>
     <?php endif; ?>
-    <link rel="icon" href="<?= e(url('img/identite/favicon.svg')) ?>" type="image/svg+xml">
-    <link rel="apple-touch-icon" sizes="180x180" href="<?= e(url('img/identite/apple-touch-icon.png')) ?>">
-    <link rel="stylesheet" href="<?= e(url('css/styles.css') . '?v=' . filemtime(__DIR__ . '/../css/styles.css')) ?>">
-    <link rel="stylesheet" href="<?= e(url('css/home.css') . '?v=' . filemtime(__DIR__ . '/../css/home.css')) ?>">
+    <link rel="icon" href="<?= e(url('assets/img/identite/favicon.svg')) ?>" type="image/svg+xml">
+    <link rel="apple-touch-icon" sizes="180x180" href="<?= e(url('assets/img/identite/apple-touch-icon.png')) ?>">
+    <link rel="stylesheet" href="<?= e(ressource('assets/css/styles.css')) ?>">
+    <link rel="stylesheet" href="<?= e(ressource('assets/css/home.css')) ?>">
 </head>
 <body>
     <?php require __DIR__ . '/../includes/header.php'; ?>
@@ -40,8 +40,8 @@ $showAdventPreview = calendrier_avent_en_cours($site, $now)
         <!-- ================================ HERO ================================ -->
         <section class="home-hero" aria-labelledby="titre-accueil">
             <picture>
-                <source srcset="<?= e(url('img/ambiance/bureau-printemps.webp')) ?>" type="image/webp">
-                <img class="hero-image" src="<?= e(url('img/ambiance/bureau-printemps.jpg')) ?>" width="1800" height="600" alt="" fetchpriority="high">
+                <source srcset="<?= e(url('assets/img/ambiance/bureau-printemps.webp')) ?>" type="image/webp">
+                <img class="hero-image" src="<?= e(url('assets/img/ambiance/bureau-printemps.jpg')) ?>" width="1800" height="600" alt="" fetchpriority="high">
             </picture>
             <div class="container hero-content">
                 <p class="eyebrow">Des histoires à lire au fil des saisons</p>
@@ -74,8 +74,8 @@ $showAdventPreview = calendrier_avent_en_cours($site, $now)
                     <p class="month-date">Décembre <?= $now->format('Y') ?></p>
                     <div class="month-visual">
                         <picture>
-                            <source srcset="<?= e(url('img/ambiance/lanterne-avent.webp')) ?>" type="image/webp">
-                            <img src="<?= e(url('img/ambiance/lanterne-avent.jpg')) ?>" width="1200" height="800" alt="Une lanterne allumée et des livres pour accompagner les histoires de Noël" loading="lazy">
+                            <source srcset="<?= e(url('assets/img/ambiance/lanterne-avent.webp')) ?>" type="image/webp">
+                            <img src="<?= e(url('assets/img/ambiance/lanterne-avent.jpg')) ?>" width="1200" height="800" alt="Une lanterne allumée et des livres pour accompagner les histoires de Noël" loading="lazy">
                         </picture>
                         <h3>Des histoires pour attendre Noël</h3>
                     </div>
@@ -85,8 +85,20 @@ $showAdventPreview = calendrier_avent_en_cours($site, $now)
                     </div>
                     <a class="text-link" href="<?= e(url('pages/ephemere.php')) ?>">Découvrir le rendez-vous <span aria-hidden="true">→</span></a>
                     <?php elseif ($monthlyPage): ?>
-                        <p class="month-date"><?= e($monthlyPage['titre']) ?></p>
-                        <a class="text-link" href="<?= e(url('pages/lecture.php?texte=' . rawurlencode($monthlyPage['id']))) ?>">Lire la page du mois <span aria-hidden="true">→</span></a>
+                        <?php $homeTitle = trim($monthlyPage['accueil_titre'] ?? '') ?: $monthlyPage['titre']; ?>
+                        <?php if (!empty($monthlyPage['image_accueil'])): ?>
+                            <div class="month-visual">
+                                <img src="<?= e(url('pages/image-texte.php?usage=accueil&texte=' . rawurlencode($monthlyPage['id']) . '&v=' . (int) $monthlyPage['version'])) ?>" width="<?= (int) $monthlyPage['image_accueil']['largeur'] ?>" height="<?= (int) $monthlyPage['image_accueil']['hauteur'] ?>" alt="<?= e($monthlyPage['image_accueil']['description']) ?>" loading="lazy">
+                                <h3 class="month-preview-title"><?= e($homeTitle) ?></h3>
+                            </div>
+                        <?php else: ?>
+                            <p class="month-date month-preview-title"><?= e($homeTitle) ?></p>
+                        <?php endif; ?>
+                        <?php if (trim($monthlyPage['accueil_texte'] ?? '') !== ''): ?>
+                            <?php $homeHtml = preg_match('/<[^>]+>/', $monthlyPage['accueil_texte']) ? nettoyer_contenu($monthlyPage['accueil_texte']) : '<p>' . nl2br(e($monthlyPage['accueil_texte'])) . '</p>'; ?>
+                            <div class="month-introduction month-introduction--editable"><?= afficher_images_contenu(normaliser_espacement_paragraphes($homeHtml), $monthlyPage) ?></div>
+                        <?php endif; ?>
+                        <a class="text-link" href="<?= e(url('pages/lecture.php?texte=' . rawurlencode($monthlyPage['id']))) ?>"><?= e(trim($monthlyPage['accueil_lien'] ?? '') ?: 'Lire la page du mois') ?> <span aria-hidden="true">→</span></a>
                     <?php else: ?>
                         <a class="text-link" href="<?= e(url('pages/ephemere.php')) ?>">Découvrir les rendez-vous <span aria-hidden="true">→</span></a>
                     <?php endif; ?>
@@ -100,8 +112,8 @@ $showAdventPreview = calendrier_avent_en_cours($site, $now)
                             <h3><a href="<?= e(url('pages/microfictions.php')) ?>">Micro-fictions</a></h3>
                             <a class="publication-image" href="<?= e(url('pages/microfictions.php')) ?>" aria-label="Découvrir les micro-fictions">
                                 <picture>
-                                    <source srcset="<?= e(url('img/ambiance/bruyere-cevennes.webp')) ?>" type="image/webp">
-                                    <img src="<?= e(url('img/ambiance/bruyere-cevennes.jpg')) ?>" width="1200" height="540" alt="Bruyère en fleurs roses et violettes parmi les branches" loading="lazy">
+                                    <source srcset="<?= e(url('assets/img/ambiance/bruyere-cevennes.webp')) ?>" type="image/webp">
+                                    <img src="<?= e(url('assets/img/ambiance/bruyere-cevennes.jpg')) ?>" width="1200" height="540" alt="Bruyère en fleurs roses et violettes parmi les branches" loading="lazy">
                                 </picture>
                             </a>
                             <p>Un petit creux pour lire dans votre emploi du temps : des histoires brèves à parcourir en quelques minutes.</p>
@@ -110,8 +122,8 @@ $showAdventPreview = calendrier_avent_en_cours($site, $now)
                             <h3><a href="<?= e(url('pages/nouvelles.php')) ?>">Nouvelles</a></h3>
                             <a class="publication-image" href="<?= e(url('pages/nouvelles.php')) ?>" aria-label="Découvrir les nouvelles">
                                 <picture>
-                                    <source srcset="<?= e(url('img/ambiance/courge-mur-de-pierre.webp')) ?>" type="image/webp">
-                                    <img src="<?= e(url('img/ambiance/courge-mur-de-pierre.jpg')) ?>" width="1200" height="540" alt="Courge orange et fleurs jaunes devant un mur de pierres" loading="lazy">
+                                    <source srcset="<?= e(url('assets/img/ambiance/courge-mur-de-pierre.webp')) ?>" type="image/webp">
+                                    <img src="<?= e(url('assets/img/ambiance/courge-mur-de-pierre.jpg')) ?>" width="1200" height="540" alt="Courge orange et fleurs jaunes devant un mur de pierres" loading="lazy">
                                 </picture>
                             </a>
                             <p>Un peu plus de temps pour lire : des récits plus longs, aventure, science-fiction, chapitres de vie, polar, etc.</p>
@@ -120,8 +132,8 @@ $showAdventPreview = calendrier_avent_en_cours($site, $now)
                             <h3><a href="<?= e(url('pages/romans.php')) ?>">Romans</a></h3>
                             <a class="publication-image" href="<?= e(url('pages/romans.php')) ?>" aria-label="Découvrir les romans">
                                 <picture>
-                                    <source srcset="<?= e(url('img/ambiance/bois-gouttes-cevennes.webp')) ?>" type="image/webp">
-                                    <img src="<?= e(url('img/ambiance/bois-gouttes-cevennes.jpg')) ?>" width="1200" height="540" alt="Gouttes translucides suspendues sous une tranche de bois" loading="lazy">
+                                    <source srcset="<?= e(url('assets/img/ambiance/bois-gouttes-cevennes.webp')) ?>" type="image/webp">
+                                    <img src="<?= e(url('assets/img/ambiance/bois-gouttes-cevennes.jpg')) ?>" width="1200" height="540" alt="Gouttes translucides suspendues sous une tranche de bois" loading="lazy">
                                 </picture>
                             </a>
                             <p>Déclinés sous forme feuilletonnée : thrillers, romans pas si noirs que ça,<br>et bien d’autres genres.</p>
@@ -139,6 +151,6 @@ $showAdventPreview = calendrier_avent_en_cours($site, $now)
         </div>
     </main>
     <?php require __DIR__ . '/../includes/footer.php'; ?>
-    <script src="<?= e(url('js/script.js')) ?>" defer></script>
+    <script src="<?= e(ressource('assets/js/script.js')) ?>" defer></script>
 </body>
 </html>

@@ -326,7 +326,7 @@ Filtres de rubrique et en-têtes de tri du tableau
     border-radius: 0.65rem;
     background: var(--panel-background);
     color: var(--text-color);
-    box-shadow: 0 0.35rem 1.2rem rgb(0 0 0 / 18%);
+    box-shadow: var(--import-shadow);
 }
 
 /***************************************************************
@@ -339,4 +339,79 @@ Problèmes et avertissements lors du dépôt Word
     color: var(--text-color);
     font-weight: 600;
     overflow-wrap: anywhere;
+}
+/* Dépôt d’images dans les deux champs de la page mensuelle. */
+.editor-content.is-image-dragging {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 3px;
+}
+.editor-content img.content-image {
+    max-height: 420px;
+    object-fit: contain;
+}
+
+/***************************************************************
+Habillage des images dans les deux éditeurs mensuels
+***************************************************************/
+.editor-content,
+.editor-preview .prose {
+    display: flow-root;
+}
+
+.editor-image-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem;
+    margin-block: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--border-color);
+    background: var(--panel-background);
+}
+
+.editor-image-controls p {
+    flex-basis: 100%;
+    margin: 0;
+}
+
+.editor-image-controls label {
+    flex: 1 1 12rem;
+    min-width: 0;
+}
+
+.editor-image-controls select {
+    width: 100%;
+}
+
+.editor-content img[data-inline-image] {
+    cursor: pointer;
+}
+
+.editor-content img.is-selected-image {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 3px;
+}
+
+/* La taille normale de l’éditeur suit son texte de base. */
+.editor-content {
+    --editable-font-size: 1.15rem;
+}
+
+.editor-text-size {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 100%;
+}
+
+.editor-toolbar .editor-text-size select {
+    width: auto;
+    max-width: 100%;
+    margin: 0;
+}
+
+/* Présentation de l’accueil : conserver une séparation visible pour chaque ligne vide saisie. */
+#accueil-editeur p.reading-gap {
+    min-height: 1.1em;
+    line-height: 1.1;
 }

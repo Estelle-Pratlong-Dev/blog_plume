@@ -18,10 +18,19 @@ $cartesGrille = true;
     <?php if ($site['public_url'] !== ''): ?>
         <link rel="canonical" href="<?= e(rtrim($site['public_url'], '/') . '/pages/microfictions.php') ?>">
     <?php endif; ?>
-    <link rel="icon" href="<?= e(url('img/identite/favicon.svg')) ?>" type="image/svg+xml">
-    <link rel="apple-touch-icon" sizes="180x180" href="<?= e(url('img/identite/apple-touch-icon.png')) ?>">
-    <link rel="stylesheet" href="<?= e(url('css/styles.css') . '?v=' . filemtime(__DIR__ . '/../css/styles.css')) ?>">
-    <link rel="stylesheet" href="<?= e(url('css/cartes-lectures.css') . '?v=' . filemtime(__DIR__ . '/../css/cartes-lectures.css')) ?>">
+    <link rel="icon" href="<?= e(url('assets/img/identite/favicon.svg')) ?>" type="image/svg+xml">
+    <link rel="apple-touch-icon" sizes="180x180" href="<?= e(url('assets/img/identite/apple-touch-icon.png')) ?>">
+    <link rel="stylesheet" href="<?= e(ressource('assets/css/styles.css')) ?>">
+    <link rel="stylesheet" href="<?= e(ressource('assets/css/cartes-lectures.css')) ?>">
+    <!-- ======================== APERÇU DES LIENS PARTAGÉS ======================== -->
+    <?php if ($site['public_url'] !== ''): ?>
+        <meta property="og:type" content="website">
+        <meta property="og:locale" content="fr_FR">
+        <meta property="og:title" content="Micro-fictions — <?= e($site['name']) ?>">
+        <meta property="og:description" content="Des histoires brèves, un visuel d’inspiration et quelques contraintes pour une petite faim de lecture.">
+        <meta property="og:url" content="<?= e(rtrim($site['public_url'], '/') . '/pages/microfictions.php') ?>">
+        <?php require __DIR__ . '/../includes/partage-social.php'; ?>
+    <?php endif; ?>
 </head>
 <body>
     <?php require __DIR__ . '/../includes/header.php'; ?>
@@ -42,6 +51,6 @@ $cartesGrille = true;
         </section>
     </main>
     <?php require __DIR__ . '/../includes/footer.php'; ?>
-    <script src="<?= e(url('js/script.js')) ?>" defer></script>
+    <script src="<?= e(ressource('assets/js/script.js')) ?>" defer></script>
 </body>
 </html>

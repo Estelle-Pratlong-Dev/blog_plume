@@ -55,6 +55,12 @@ function cleanHtml(html) {
     if (node.nodeType === Node.TEXT_NODE) {
       return document.createTextNode(node.textContent);
     }
+    if (node.nodeType === Node.ELEMENT_NODE && node.tagName === 'IMG' && window.monthlyImages?.has(node.dataset.inlineImage)) {
+      const position = ['left', 'center', 'right'].includes(node.dataset.imagePosition) ? node.dataset.imagePosition : 'center';
+      const size = ['original', 'small', 'medium', 'large'].includes(node.dataset.imageSize) ? node.dataset.imageSize : 'original';
+      const options = position === 'center' && size === 'original' ? '' : ':' + position + ':' + size;
+      return document.createTextNode('[[image:' + node.dataset.inlineImage + options + ']]');
+    }
     const fragment = document.createDocumentFragment();
     if (node.nodeType !== Node.ELEMENT_NODE || blocked.has(node.tagName)) {
       return fragment;
@@ -75,6 +81,9 @@ function cleanHtml(html) {
         element.classList.add('docx-note');
       }
       ['docx-extrait', 'docx-vedette'].forEach(name => {
+        if (node.classList.contains(name)) element.classList.add(name);
+      });
+      ['text-size-small', 'text-size-normal', 'text-size-large', 'text-size-xlarge'].forEach(name => {
         if (node.classList.contains(name)) element.classList.add(name);
       });
       if (fontClass) {
@@ -106,7 +115,7 @@ if (form && source && editor) {
   document.querySelector('#preview-button').hidden = false;
   source.hidden = true;
   source.required = false;
-  const isBlankParagraph = paragraph => paragraph.textContent.replace(/[\s ​]/gu, '') === '';
+  const isBlankParagraph = paragraph => !paragraph.querySelector('img[data-inline-image]') && paragraph.textContent.replace(/[\s ​]/gu, '') === '';
 
   function updateEditorSpacing() {
     editor.querySelectorAll('p').forEach(paragraph => {
@@ -173,7 +182,7 @@ if (form && source && editor) {
   editor.addEventListener('drop', event => event.preventDefault());
   form.addEventListener('input', () => { dirty = true; });
   form.addEventListener('submit', event => {
-    if (!editor.textContent.trim()) {
+    if (!editor.textContent.trim() && !editor.querySelector('img[data-inline-image]')) {
       event.preventDefault();
       status.textContent = 'Ajoutez du texte avant d’enregistrer.';
       editor.focus();

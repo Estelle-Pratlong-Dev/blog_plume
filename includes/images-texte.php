@@ -32,11 +32,33 @@ function recevoir_image_texte(array $file, string $description): array
     if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
         throw new RuntimeException('Le stockage des images est indisponible.');
     }
-    $filename = bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
-    if (!move_uploaded_file($file['tmp_name'], chemin_image_texte($filename))) {
-        throw new RuntimeException('L’image n’a pas pu être enregistrée.');
+    // Réutiliser une image identique déjà référencée, avec une description propre à chaque texte.
+    $fingerprint = hash_file('sha256', $file['tmp_name']);
+    $filename = depot_operation(static function (array &$state) use ($fingerprint): ?string {
+        $checked = [];
+        foreach ($state['textes'] as $text) {
+            $images = [$text['image'] ?? null, $text['image_accueil'] ?? null, ...array_values($text['images_integrees'] ?? [])];
+            foreach ($images as $image) {
+                $name = $image['fichier'] ?? '';
+                if (!is_string($name) || !preg_match('/^[a-f0-9]{32}\.(jpg|png|webp)$/D', $name) || isset($checked[$name])) {
+                    continue;
+                }
+                $checked[$name] = true;
+                $path = chemin_image_texte($name);
+                if (is_file($path) && hash_file('sha256', $path) === $fingerprint) {
+                    return $name;
+                }
+            }
+        }
+        return null;
+    });
+    if ($filename === null) {
+        $filename = bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
+        if (!move_uploaded_file($file['tmp_name'], chemin_image_texte($filename))) {
+            throw new RuntimeException('L’image n’a pas pu être enregistrée.');
+        }
+        chmod(chemin_image_texte($filename), 0600);
     }
-    chmod(chemin_image_texte($filename), 0600);
     return ['fichier' => $filename, 'type' => $mime, 'largeur' => $info[0], 'hauteur' => $info[1], 'description' => $description];
 }
 
@@ -48,7 +70,12 @@ function supprimer_image_texte(?array $image): void
     // Une illustration peut être partagée par plusieurs jours ou textes.
     depot_operation(static function (array &$state) use ($image): void {
         foreach ($state['textes'] as $text) {
-            if (($text['image']['fichier'] ?? null) === $image['fichier']) {
+            foreach ($text['images_integrees'] ?? [] as $inline) {
+                if (($inline['fichier'] ?? null) === $image['fichier']) {
+                    return;
+                }
+            }
+            if (($text['image']['fichier'] ?? null) === $image['fichier'] || ($text['image_accueil']['fichier'] ?? null) === $image['fichier']) {
                 return;
             }
         }
@@ -57,4 +84,31 @@ function supprimer_image_texte(?array $image): void
             unlink($filename);
         }
     });
+}
+
+// Remplace uniquement les repères enregistrés, jamais des URL ou du HTML reçus du navigateur.
+function afficher_images_contenu(string $html, array $text, bool $admin = false): string
+{
+    return preg_replace_callback('/\[\[image:([a-f0-9]{24})(?::(left|center|right):(original|small|medium|large))?\]\]/', static function (array $match) use ($text, $admin): string {
+        $image = $text['images_integrees'][$match[1]] ?? null;
+        if (!is_array($image)) {
+            return '';
+        }
+        $src = url(($admin ? 'admin/image.php' : 'pages/image-texte.php') . '?texte=' . rawurlencode($text['id']) . '&element=' . $match[1] . '&v=' . (int) $text['version']);
+        $position = $match[2] ?? 'center';
+        $size = $match[3] ?? 'original';
+        $classes = 'content-image content-image--' . $position . ' content-image--' . $size;
+        return '<img class="' . e($classes) . '" src="' . e($src) . '" alt="' . e($image['description']) . '" width="' . (int) $image['largeur'] . '" height="' . (int) $image['hauteur'] . '" loading="lazy">';
+    }, $html);
+}
+
+// Compatibilité des pages mensuelles importées avant l’éditeur d’images intégrées.
+function normaliser_images_mensuelles(array $text): array
+{
+    if (($text['categorie'] ?? '') === 'ephemere' && !empty($text['image']['fichier']) && str_contains($text['contenu'] ?? '', '[[illustration]]')) {
+        $key = substr(hash('sha256', $text['image']['fichier']), 0, 24);
+        $text['images_integrees'][$key] = $text['image'];
+        $text['contenu'] = str_replace('[[illustration]]', '[[image:' . $key . ']]', $text['contenu']);
+    }
+    return $text;
 }

@@ -13,10 +13,10 @@ $currentPage = 'mentions-legales.php';
     <?php if ($site['public_url'] !== ''): ?>
         <link rel="canonical" href="<?= e(rtrim($site['public_url'], '/') . '/pages/obligatoires/mentions-legales.php') ?>">
     <?php endif; ?>
-    <link rel="icon" href="<?= e(url('img/identite/favicon.svg')) ?>" type="image/svg+xml">
-    <link rel="apple-touch-icon" sizes="180x180" href="<?= e(url('img/identite/apple-touch-icon.png')) ?>">
-    <link rel="stylesheet" href="<?= e(url('css/styles.css')) ?>">
-    <link rel="stylesheet" href="<?= e(url('css/lecture.css')) ?>">
+    <link rel="icon" href="<?= e(url('assets/img/identite/favicon.svg')) ?>" type="image/svg+xml">
+    <link rel="apple-touch-icon" sizes="180x180" href="<?= e(url('assets/img/identite/apple-touch-icon.png')) ?>">
+    <link rel="stylesheet" href="<?= e(ressource('assets/css/styles.css')) ?>">
+    <link rel="stylesheet" href="<?= e(ressource('assets/css/lecture.css')) ?>">
 </head>
 <body>
     <?php require __DIR__ . '/../../includes/header.php'; ?>
@@ -70,6 +70,6 @@ $currentPage = 'mentions-legales.php';
         </article>
     </main>
     <?php require __DIR__ . '/../../includes/footer.php'; ?>
-    <script src="<?= e(url('js/script.js')) ?>" defer></script>
+    <script src="<?= e(ressource('assets/js/script.js')) ?>" defer></script>
 </body>
 </html>

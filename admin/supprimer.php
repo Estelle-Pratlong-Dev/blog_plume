@@ -17,6 +17,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $image = supprimer_texte($id, (int) champ_post('version'));
         supprimer_image_texte($image);
+        supprimer_image_texte($text['image_accueil'] ?? null);
+        foreach ($text['images_integrees'] ?? [] as $inline) {
+            supprimer_image_texte($inline);
+        }
         header('Location: ' . url('admin/index.php'), true, 303);
         exit;
     } catch (RuntimeException | InvalidArgumentException $exception) {

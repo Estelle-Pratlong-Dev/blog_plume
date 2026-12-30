@@ -3,7 +3,6 @@
 return [
     'name' => 'Plume et Plume et Colegram',
     'author' => 'L . Yann',
-    'copyright_year' => 2026,
     'nouvelles_visibles' => 3,
     'email' => '',
     // Adresse expéditrice appartenant au domaine du contrat IONOS.
@@ -25,15 +24,15 @@ return [
     ],
     // Une source commune pour les décorations de l’Avent, sur l’accueil et le calendrier.
     'advent_motifs' => [
-        'img/decorations/avent-cadeau.svg',
-        'img/decorations/avent-boules.svg',
-        'img/decorations/avent-etoile.svg',
-        'img/decorations/avent-sapin-fete.svg',
+        'assets/img/decorations/avent-cadeau.svg',
+        'assets/img/decorations/avent-boules.svg',
+        'assets/img/decorations/avent-etoile.svg',
+        'assets/img/decorations/avent-sapin-fete.svg',
     ],
     'creator' => [
         'name' => 'Estelle',
         'label' => 'Réalisation',
-        'url' => 'https://dev.estelle-pratlong.fr/',
+        'url' => 'https://estelle-pratlong.fr/',
     ],
     // Conservation des échanges ordinaires : suppression à gérer dans la messagerie.
     'privacy' => [

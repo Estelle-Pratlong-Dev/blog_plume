@@ -1,3 +1,43 @@
+/* =============================================================
+   Palette commune : les couleurs se modifient uniquement ici.
+   ============================================================= */
+:root {
+    /* Identité verte validée : couleurs des surfaces, textes et états. */
+    --excerpt-color: #5e5737;
+    --import-shadow: 0 0.35rem 1.2rem rgb(0 0 0 / 18%);
+    --page-background: #fffefa;
+    --text-color: #2c3928;
+    --muted-color: #58634f;
+    --accent-color: #42662d;
+    --button-background: #f3df99;
+    --panel-background: #eff6e3;
+    --footer-background: #def0bd;
+    --calendar-future-background: #f9e2df;
+    --footer-link-color: var(--accent-color);
+    --border-color: #cddbbd;
+    --home-hero-shade: linear-gradient(90deg, rgb(255 253 246 / 96%), rgb(255 253 246 / 85%) 35%, rgb(255 253 246 / 12%) 68%, transparent);
+    --hero-shade: linear-gradient(90deg, rgb(22 44 54 / 58%), rgb(22 44 54 / 10%) 60%, rgb(22 44 54 / 4%));
+    --season-shade: linear-gradient(90deg, var(--accent-color) 40%, transparent 100%);
+    --footer-divider: var(--border-color);
+    --focus-color: var(--accent-color);
+    --page-width: 1320px;
+    --editable-font-size: 1.0625rem;
+    /* Familles communes et compatibilité des polices éditoriales importées. */
+    --font-calibri: Calibri, 'Carlito', Arial, sans-serif;
+    --font-gabriola: Gabriola, 'Apple Chancery', cursive;
+    --font-apple-chancery: 'Apple Chancery', Gabriola, cursive;
+    --font-brush-script: 'Brush Script MT', 'Brush Script Std', cursive;
+    --font-lucida-calligraphy: 'Lucida Calligraphy', 'Apple Chancery', cursive;
+    --font-zapfino: Zapfino, 'Apple Chancery', cursive;
+    --font-eurostile: Eurostile, 'Bank Gothic', sans-serif;
+    --font-arial: Arial, sans-serif;
+    --font-verdana: Verdana, Geneva, sans-serif;
+    --font-body: Georgia, 'Times New Roman', serif;
+    --font-stories: 'Arsenal', Arial, sans-serif;
+    --font-title: 'Rosarivo', Georgia, serif;
+    --font-signature: 'Mr Dafoe', cursive;
+}
+
 /***************************************************************
 Identité : titre Rosarivo Italic et signature Mr Dafoe
 ***************************************************************/
@@ -50,32 +90,6 @@ Arsenal hébergée localement : remplacement d’Optima dans les récits
     font-display: swap;
     src: url('../fonts/arsenal/Arsenal-BoldItalic.ttf') format('truetype');
 }
-/* =============================================================
-   Palette commune : les couleurs se modifient uniquement ici.
-   ============================================================= */
-:root {
-    --page-background: #fffefa;
-    --text-color: #2c3928;
-    --muted-color: #58634f;
-    --accent-color: #42662d;
-    --button-background: #f3df99;
-    --panel-background: #eff6e3;
-    --footer-background: #def0bd;
-    --calendar-future-background: #f9e2df;
-    --footer-link-color: var(--accent-color);
-    --border-color: #cddbbd;
-    --home-hero-shade: linear-gradient(90deg, rgb(255 253 246 / 96%), rgb(255 253 246 / 85%) 35%, rgb(255 253 246 / 12%) 68%, transparent);
-    --hero-shade: linear-gradient(90deg, rgb(22 44 54 / 58%), rgb(22 44 54 / 10%) 60%, rgb(22 44 54 / 4%));
-    --season-shade: linear-gradient(90deg, var(--accent-color) 40%, transparent 100%);
-    --footer-divider: var(--border-color);
-    --focus-color: var(--accent-color);
-    --page-width: 1320px;
-    --font-body: Georgia, 'Times New Roman', serif;
-    --font-stories: 'Arsenal', Arial, sans-serif;
-    --font-title: 'Rosarivo', Georgia, serif;
-    --font-signature: 'Mr Dafoe', cursive;
-}
-
 /***************************************************************
 Styles généraux et typographie
 ***************************************************************/
@@ -546,34 +560,34 @@ Participation aux microfictions : inspirations et lien de soumission
 }
 
 /***************************************************************
-Polices éditoriales locales : aucun fichier de police tiers embarqué
+Compatibilité éditoriale : familles système et polices libres hébergées localement
 ***************************************************************/
 .reading-font-defaut {
     font-family: var(--font-body);
 }
 
 .reading-font-calibri {
-    font-family: Calibri, 'Carlito', Arial, sans-serif;
+    font-family: var(--font-calibri);
 }
 
 .reading-font-gabriola {
-    font-family: Gabriola, 'Apple Chancery', cursive;
+    font-family: var(--font-gabriola);
 }
 
 .reading-font-apple-chancery {
-    font-family: 'Apple Chancery', Gabriola, cursive;
+    font-family: var(--font-apple-chancery);
 }
 
 .reading-font-brush-script {
-    font-family: 'Brush Script MT', 'Brush Script Std', cursive;
+    font-family: var(--font-brush-script);
 }
 
 .reading-font-lucida-calligraphy {
-    font-family: 'Lucida Calligraphy', 'Apple Chancery', cursive;
+    font-family: var(--font-lucida-calligraphy);
 }
 
 .reading-font-zapfino {
-    font-family: Zapfino, 'Apple Chancery', cursive;
+    font-family: var(--font-zapfino);
 }
 
 .reading-font-optima, .reading-font-arsenal {
@@ -581,7 +595,7 @@ Polices éditoriales locales : aucun fichier de police tiers embarqué
 }
 
 .reading-font-eurostile {
-    font-family: Eurostile, 'Bank Gothic', sans-serif;
+    font-family: var(--font-eurostile);
 }
 
 /* Raccourci réservé à la session administratrice authentifiée. */
@@ -603,8 +617,7 @@ Illustrations des cartes de lecture
 .reading-card-illustration img {
     width: 100%;
     height: auto;
-    aspect-ratio: 3 / 2;
-    object-fit: cover;
+    object-fit: contain;
 }
 
 /***************************************************************
@@ -626,6 +639,8 @@ Cartes éditoriales horizontales hors calendrier de l’Avent
 }
 
 .reading-card--horizontal .reading-card-illustration {
+    display: flex;
+    align-items: center;
     height: 100%;
     min-height: 280px;
     margin: 0;
@@ -633,11 +648,9 @@ Cartes éditoriales horizontales hors calendrier de l’Avent
 
 .reading-card--horizontal .reading-card-illustration img {
     width: 100%;
-    height: 100%;
-    min-height: 280px;
-    aspect-ratio: auto;
-    object-fit: cover;
-    object-position: center;
+    height: auto;
+    min-height: 0;
+    object-fit: contain;
 }
 
 .reading-card--horizontal .reading-card-content {
@@ -679,7 +692,6 @@ Cartes éditoriales horizontales hors calendrier de l’Avent
     .reading-card--horizontal .reading-card-illustration img {
         height: auto;
         min-height: 0;
-        aspect-ratio: 3 / 2;
     }
 }
 
@@ -700,11 +712,11 @@ Passerelles entre lectures en cours et archives
 Mise en forme des pages mensuelles importées depuis Word
 ***************************************************************/
 .reading-font-arial {
-    font-family: Arial, sans-serif;
+    font-family: var(--font-arial);
 }
 
 .reading-font-verdana {
-    font-family: Verdana, Geneva, sans-serif;
+    font-family: var(--font-verdana);
 }
 
 .docx-vedette {
@@ -712,6 +724,93 @@ Mise en forme des pages mensuelles importées depuis Word
 }
 
 .docx-extrait {
-    color: #5e5737;
+    color: var(--excerpt-color);
     font-size: 0.9em;
+}
+
+/* Images insérées dans les contenus mensuels et leur présentation. */
+/* La mise en page est propre à chaque occurrence ; les pixels du fichier restent intacts. */
+.content-image {
+    display: block;
+    float: none;
+    clear: both;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    margin: 1rem auto;
+}
+
+.content-image--small {
+    width: 25%;
+    max-width: 12rem;
+}
+
+.content-image--medium {
+    width: 45%;
+    max-width: 22rem;
+}
+
+.content-image--large {
+    width: 65%;
+    max-width: 32rem;
+}
+
+.content-image--left {
+    float: left;
+    clear: none;
+    margin: 0.25rem 1.25rem 1rem 0;
+}
+
+.content-image--right {
+    float: right;
+    clear: none;
+    margin: 0.25rem 0 1rem 1.25rem;
+}
+
+.content-image--left.content-image--original,
+.content-image--right.content-image--original {
+    width: 45%;
+    max-width: 22rem;
+}
+
+.content-image--left.content-image--large,
+.content-image--right.content-image--large {
+    width: 55%;
+}
+
+/* Contenir l’habillage dans son texte pour préserver les sections suivantes. */
+.month-introduction,
+.reading-text--monthly {
+    display: flow-root;
+}
+
+/* Sur téléphone, l’image précède le texte au lieu de laisser une colonne trop étroite. */
+@media (max-width: 600px) {
+    .content-image.content-image--left,
+    .content-image.content-image--right {
+        float: none;
+        clear: both;
+        width: auto;
+        max-width: 100%;
+        margin: 1rem auto;
+    }
+}
+
+/***************************************************************
+Tailles éditoriales : valeurs relatives à la zone, sans cumul des spans imbriqués
+***************************************************************/
+.text-size-small {
+    font-size: calc(var(--editable-font-size) * 0.85);
+}
+
+.text-size-normal {
+    font-size: var(--editable-font-size);
+}
+
+.text-size-large {
+    font-size: calc(var(--editable-font-size) * 1.2);
+}
+
+.text-size-xlarge {
+    font-size: calc(var(--editable-font-size) * 1.4);
 }

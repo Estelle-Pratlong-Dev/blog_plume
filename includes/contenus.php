@@ -286,7 +286,7 @@ function nettoyer_contenu(string $html): string
     libxml_use_internal_errors($previous);
     $allowed = ['p', 'h2', 'h3', 'strong', 'b', 'em', 'i', 'u', 'br', 'ul', 'ol', 'li', 'blockquote', 'span', 'sup'];
     $blocked = ['script', 'style', 'iframe', 'object', 'embed', 'svg', 'math', 'template', 'form', 'input', 'img', 'video', 'audio'];
-    $allowedClasses = ['align-center', 'align-right', 'align-justify', 'dialogue-list', 'docx-note', 'docx-extrait', 'docx-vedette', ...array_map(static fn(string $key): string => 'reading-font-' . $key, array_keys(polices_lecture()))];
+    $allowedClasses = ['text-size-small', 'text-size-normal', 'text-size-large', 'text-size-xlarge', 'align-center', 'align-right', 'align-justify', 'dialogue-list', 'docx-note', 'docx-extrait', 'docx-vedette', ...array_map(static fn(string $key): string => 'reading-font-' . $key, array_keys(polices_lecture()))];
     $walk = function (DOMNode $node) use (&$walk, $allowed, $blocked, $allowedClasses): string {
         if ($node instanceof DOMText) {
             return e($node->textContent);
@@ -322,9 +322,20 @@ function nettoyer_contenu(string $html): string
     return $output;
 }
 
-function enregistrer_texte(array $input, ?string $existingId = null, ?string $initialId = null, ?array $image = null, bool $replaceImage = false): string
+// Normalisation à l’affichage uniquement : le texte enregistré et ses séparations restent intacts.
+function normaliser_espacement_paragraphes(string $html): string
 {
-    foreach (['titre', 'categorie', 'statut', 'introduction', 'contenu', 'mois_invite', 'consigne', 'date_publication'] as $field) {
+    return preg_replace_callback('/<p\b[^>]*>(.*?)<\/p>/is', static function (array $paragraph): string {
+        $plain = html_entity_decode(strip_tags($paragraph[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        return preg_match('/^[\s\x{00A0}\x{200B}]*$/u', $plain)
+            ? '<p class="reading-gap" aria-hidden="true"></p>'
+            : $paragraph[0];
+    }, $html);
+}
+
+function enregistrer_texte(array $input, ?string $existingId = null, ?string $initialId = null, ?array $image = null, bool $replaceImage = false, ?array $homeImage = null, bool $replaceHomeImage = false, ?array $inlineImages = null): string
+{
+    foreach (['titre', 'categorie', 'statut', 'introduction', 'contenu', 'mois_invite', 'consigne', 'date_publication', 'accueil_titre', 'accueil_texte', 'accueil_lien'] as $field) {
         if (isset($input[$field]) && !is_string($input[$field])) {
             throw new InvalidArgumentException('Un champ du formulaire est invalide.');
         }
@@ -334,6 +345,15 @@ function enregistrer_texte(array $input, ?string $existingId = null, ?string $in
     }
     if ($replaceImage && $image !== null && (!is_string($image['credit'] ?? '') || mb_strlen($image['credit'] ?? '') > 500)) {
         throw new InvalidArgumentException('Le crédit de l’image doit contenir au maximum 500 caractères.');
+    }
+    // Présentation sur l’accueil, indépendante du contenu mensuel.
+    foreach (['accueil_titre' => 180, 'accueil_texte' => 20000, 'accueil_lien' => 80] as $field => $limit) {
+        if (mb_strlen(trim($input[$field] ?? '')) > $limit) {
+            throw new InvalidArgumentException('Un champ de l’aperçu sur l’accueil est trop long.');
+        }
+    }
+    if ($replaceHomeImage && $homeImage !== null && (!is_string($homeImage['description'] ?? null) || trim($homeImage['description']) === '' || mb_strlen($homeImage['description']) > 250)) {
+        throw new InvalidArgumentException('Décrivez l’image de l’accueil en 250 caractères maximum.');
     }
     $font = $input['police'] ?? 'defaut';
     if (!is_string($font) || !isset(polices_lecture()[$font])) {
@@ -400,10 +420,20 @@ function enregistrer_texte(array $input, ?string $existingId = null, ?string $in
         }
         $publicationDate = $parsed->format(DATE_ATOM);
     }
+    $homeContent = null;
+    if ($category === 'ephemere' && array_key_exists('accueil_texte', $input)) {
+        $homeContent = trim($input['accueil_texte']);
+        if ($homeContent !== '') {
+            if (!preg_match('/<[^>]+>/', $homeContent)) {
+                $homeContent = '<p>' . nl2br(e($homeContent)) . '</p>';
+            }
+            $homeContent = nettoyer_contenu($homeContent);
+        }
+    }
     $publicationClock = horloge_publication($publicationSite);
     $content = nettoyer_contenu((string) ($input['contenu'] ?? ''));
     $id = $existingId ?? $initialId ?? bin2hex(random_bytes(12));
-    return depot_operation(static function (array &$state) use ($participationNoel, $input, $existingId, $id, $title, $category, $intro, $content, $status, $day, $guestMonth, $order, $elements, $instruction, $archive, $font, $image, $replaceImage, $publicationDate, $publicationClock, $publicationSite, $adventYear): string {
+    return depot_operation(static function (array &$state) use ($participationNoel, $input, $existingId, $id, $title, $category, $intro, $content, $status, $day, $guestMonth, $order, $elements, $instruction, $archive, $font, $image, $replaceImage, $publicationDate, $publicationClock, $publicationSite, $adventYear, $homeImage, $replaceHomeImage, $inlineImages, $homeContent): string {
         $previous = $state['textes'][$id] ?? null;
         if ($existingId !== null && ($previous === null || $previous['version'] !== (int) ($input['version'] ?? 0))) {
             throw new RuntimeException('Ce texte a été modifié dans un autre onglet. Rechargez la page avant de poursuivre.');
@@ -441,11 +471,31 @@ function enregistrer_texte(array $input, ?string $existingId = null, ?string $in
             }
             unset($other);
         }
+        // Seules les images référencées dans les deux champs mensuels sont conservées.
+        $monthlyImages = $category === 'ephemere' ? ($inlineImages ?? $previous['images_integrees'] ?? []) : [];
+        $homeContent = $homeContent ?? ($previous['accueil_texte'] ?? '');
+        preg_match_all('/\[\[image:([a-f0-9]{24})(?::(left|center|right):(original|small|medium|large))?\]\]/', $content . $homeContent, $imageMatches);
+        $imageKeys = array_unique($imageMatches[1]);
+        if (count($imageKeys) > 20) {
+            throw new InvalidArgumentException('Limitez la page et sa présentation à 20 images intégrées.');
+        }
+        foreach ($imageKeys as $key) {
+            $inline = $monthlyImages[$key] ?? null;
+            if (!is_array($inline) || !is_string($inline['description'] ?? null) || trim($inline['description']) === '' || mb_strlen($inline['description']) > 250 || !preg_match('/^[a-f0-9]{32}\.(jpg|png|webp)$/D', $inline['fichier'] ?? '')) {
+                throw new InvalidArgumentException('Une image intégrée est manquante ou sans description. Ajoutez-la à nouveau avant d’enregistrer.');
+            }
+        }
+        $monthlyImages = array_intersect_key($monthlyImages, array_flip($imageKeys));
         $state['textes'][$id] = [
             'id' => $id,
             'titre' => $title,
             'categorie' => $category,
             'introduction' => $intro,
+            'accueil_titre' => $category === 'ephemere' ? trim($input['accueil_titre'] ?? $previous['accueil_titre'] ?? '') : '',
+            'accueil_texte' => $category === 'ephemere' ? $homeContent : '',
+            'images_integrees' => $monthlyImages,
+            'accueil_lien' => $category === 'ephemere' ? trim($input['accueil_lien'] ?? $previous['accueil_lien'] ?? '') : '',
+            'image_accueil' => $category === 'ephemere' ? ($replaceHomeImage ? $homeImage : ($previous['image_accueil'] ?? null)) : null,
             'contenu' => $content,
             'elements' => $elements,
             'consigne' => $instruction,

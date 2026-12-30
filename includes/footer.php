@@ -22,7 +22,7 @@
         </nav>
     </div>
     <div class="container footer-bottom">
-        <p>© <?= (int) $site['copyright_year'] ?> <?= e($site['author']) ?> – Tous droits réservés.</p>
+        <p>© <?= date('Y') ?> <?= e($site['author']) ?> – Tous droits réservés.</p>
         <p>
             <?= e($site['creator']['label']) ?> :
             <?php if ($site['creator']['url'] !== ''): ?>
