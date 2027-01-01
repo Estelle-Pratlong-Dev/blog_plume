@@ -18,18 +18,10 @@ if (isset($monthlyPreview)) { $showAdventPreview = false; }
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($site['name']) ?> — Le blog littéraire de <?= e($site['author']) ?></title>
-    <meta name="description" content="Découvrez les micro-fictions, nouvelles et romans de L . Yann. Un blog littéraire pour lire à son rythme et partager des histoires au fil des mois.">
-    <meta name="robots" content="<?= $site['production'] ? 'index, follow' : 'noindex, nofollow' ?>">
-    <?php if ($site['public_url'] !== ''): ?>
-        <link rel="canonical" href="<?= e(rtrim($site['public_url'], '/') . '/') ?>">
-        <meta property="og:type" content="website">
-        <meta property="og:locale" content="fr_FR">
-        <meta property="og:title" content="<?= e($site['name']) ?> — Le blog littéraire de <?= e($site['author']) ?>">
-        <meta property="og:description" content="Découvrez les micro-fictions, nouvelles et romans de L . Yann. Un blog littéraire pour lire à son rythme et partager des histoires au fil des mois.">
-        <meta property="og:url" content="<?= e(rtrim($site['public_url'], '/') . '/') ?>">
-        <?php require __DIR__ . '/../includes/partage-social.php'; ?>
-    <?php endif; ?>
+    <?php
+    require_once __DIR__ . '/../includes/metadonnees.php';
+    afficher_metadonnees('accueil', $site, ['private' => isset($monthlyPreview)]);
+    ?>
     <link rel="icon" href="<?= e(url('assets/img/identite/favicon.svg')) ?>" type="image/svg+xml">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= e(url('assets/img/identite/apple-touch-icon.png')) ?>">
     <link rel="stylesheet" href="<?= e(ressource('assets/css/styles.css')) ?>">

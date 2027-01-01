@@ -21,7 +21,7 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=308,L,NE]
 # Fichiers de travail, configuration Git et sauvegardes hors accès public.
 RewriteRule (^|/)(\.git|\.env[^/]*)(/|$) - [F,L,NC]
 
-RewriteRule ^(?:config|includes|data|storage|tools|docs|__MACOSX|Estelle|PHOTOS[^/]*|TEXTES[^/]*)(?:/|$) - [F,L,NC]
+RewriteRule ^(?:config|includes|data|storage|tools|tests|docs|__MACOSX|Estelle|PHOTOS[^/]*|TEXTES[^/]*)(?:/|$) - [F,L,NC]
 
 # Composants internes de l’administration : jamais de point d’entrée HTTP.
 RewriteRule ^admin/(?:[^/]+/)*_[^/]*(?:/|$) - [F,L,NC]

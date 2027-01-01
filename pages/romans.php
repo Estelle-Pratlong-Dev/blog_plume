@@ -11,24 +11,13 @@ $afficherImages = false;
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Romans — <?= e($site['name']) ?></title>
-    <meta name="description" content="Explorez les romans et les univers au long cours de L . Yann.">
-    <meta name="robots" content="<?= $site['production'] ? 'index, follow' : 'noindex, nofollow' ?>">
-    <?php if ($site['public_url'] !== ''): ?>
-        <link rel="canonical" href="<?= e(rtrim($site['public_url'], '/') . '/pages/romans.php') ?>">
-    <?php endif; ?>
+    <?php
+    require_once __DIR__ . '/../includes/metadonnees.php';
+    afficher_metadonnees('romans', $site, []);
+    ?>
     <link rel="icon" href="<?= e(url('assets/img/identite/favicon.svg')) ?>" type="image/svg+xml">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= e(url('assets/img/identite/apple-touch-icon.png')) ?>">
     <link rel="stylesheet" href="<?= e(ressource('assets/css/styles.css')) ?>">
-    <!-- ======================== APERÇU DES LIENS PARTAGÉS ======================== -->
-    <?php if ($site['public_url'] !== ''): ?>
-        <meta property="og:type" content="website">
-        <meta property="og:locale" content="fr_FR">
-        <meta property="og:title" content="Romans — <?= e($site['name']) ?>">
-        <meta property="og:description" content="Explorez les romans et les univers au long cours de L . Yann.">
-        <meta property="og:url" content="<?= e(rtrim($site['public_url'], '/') . '/pages/romans.php') ?>">
-        <?php require __DIR__ . '/../includes/partage-social.php'; ?>
-    <?php endif; ?>
 </head>
 <body>
     <?php require __DIR__ . '/../includes/header.php'; ?>

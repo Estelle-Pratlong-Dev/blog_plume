@@ -10,7 +10,10 @@
         <?php elseif (!empty($isMonthly)): ?>
             <script src="<?= e(ressource('assets/js/admin-mensuel.js')) ?>" defer></script>
         <?php endif; ?>
-            <script src="<?= e(ressource('assets/js/admin-import.js')) ?>" defer></script>
+        <?php if (!empty($isMonthly)): ?>
+            <script src="<?= e(ressource('assets/js/admin-apercu-mensuel.js')) ?>" defer></script>
+        <?php endif; ?>
+        <script src="<?= e(ressource('assets/js/admin-import.js')) ?>" defer></script>
     <?php endif; ?>
 </body>
 </html>

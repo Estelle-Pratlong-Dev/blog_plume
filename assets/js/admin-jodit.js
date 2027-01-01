@@ -241,6 +241,9 @@ if (form?.hasAttribute('data-editor-jodit')) {
         }
         byField.get(source.id).value = hydrate(html);
       },
+      isPending: () => pending > 0,
+      showError: showSaveError,
+      getPreviewContent: () => ({ contenu: serialize(byField.get(source.id)), accueil_texte: homeSource ? serialize(byField.get(homeSource.id)) : '' }),
       getContent: () => byField.get(source.id).value,
       setContent: html => { byField.get(source.id).value = hydrate(html); },
       setConstraint: value => {
@@ -259,35 +262,6 @@ if (form?.hasAttribute('data-editor-jodit')) {
         document.querySelector('#preview').hidden = false;
         preview.scrollIntoView({ block: 'start' });
       } catch (error) { status.textContent = error.message; }
-    });
-    form.querySelectorAll('[data-monthly-preview]').forEach(button => {
-      button.addEventListener('click', async () => {
-        const tab = window.open('about:blank', '_blank');
-        if (!tab) { showSaveError(new Error('Autorisez l’ouverture de la fenêtre de prévisualisation.')); return; }
-        tab.opener = null;
-        tab.document.body.textContent = 'Préparation de l’aperçu…';
-        try {
-          if (pending) throw new Error('Attendez la fin de la préparation des images.');
-          const payload = new FormData();
-          for (const name of ['csrf', 'titre', 'mois_invite', 'accueil_titre', 'accueil_lien', 'police']) payload.set(name, form.elements.namedItem(name)?.value || '');
-          payload.set('vue', button.dataset.monthlyPreview);
-          payload.set('contenu', serialize(byField.get(source.id)));
-          payload.set('accueil_texte', serialize(byField.get(homeSource.id)));
-          for (const [key, record] of records) {
-            payload.set('images[' + key + '][url]', record.url);
-            payload.set('images[' + key + '][description]', record.description);
-          }
-          const response = await fetch(form.dataset.previewUrl, { method: 'POST', body: payload });
-          const html = await response.text();
-          if (!response.ok) throw new Error(html);
-          const documentPreview = new DOMParser().parseFromString(html, 'text/html');
-          documentPreview.querySelector('base').href = new URL(documentPreview.querySelector('base').getAttribute('href'), location.href).href;
-          const blob = new Blob(['<!doctype html>' + documentPreview.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
-          const address = URL.createObjectURL(blob);
-          tab.location.replace(address);
-          setTimeout(() => URL.revokeObjectURL(address), 60000);
-        } catch (error) { tab.close(); showSaveError(error); }
-      });
     });
     // Les dialogues de l’éditeur ne doivent pas bloquer silencieusement le formulaire du blog.
     // Les champs métier sont vérifiés ici ; le serveur contrôle à nouveau toutes les données et le CSRF.

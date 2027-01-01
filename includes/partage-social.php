@@ -2,13 +2,12 @@
 /* Variable attendue : $site, fourni par bootstrap.php.
  * Option $socialImageVariant : admin pour le visuel de connexion privée.
  * Bloc commun appelé dans le head, après les métadonnées propres à la page.
- * Changer le logo et sa description ici ; dimensions et type sont lus dans le fichier.
+ * Logo et description viennent de config/seo.php ; dimensions et type sont lus dans le fichier.
  */
-$isAdminSocialImage = ($socialImageVariant ?? '') === 'admin';
-$socialImagePath = $isAdminSocialImage ? 'assets/img/identite/partage-admin-vert.png' : 'assets/img/identite/logo-partage-vert.png';
-$socialImageDescription = $isAdminSocialImage
-    ? 'Plume et Plume et Colegram — Espace privé, avec le logo vert et un cadenas'
-    : 'Logo Plume et Plume et Colegram : une plume et un livre, en vert et jaune doux';
+$socialConfig = require __DIR__ . '/../config/seo.php';
+$socialImage = $socialConfig['images'][$socialImageVariant ?? 'public'] ?? $socialConfig['images']['public'];
+$socialImagePath = $socialImage['path'];
+$socialImageDescription = $socialImage['description'];
 $socialImageFile = __DIR__ . '/../' . $socialImagePath;
 $socialImageSize = is_file($socialImageFile) ? getimagesize($socialImageFile) : false;
 ?>

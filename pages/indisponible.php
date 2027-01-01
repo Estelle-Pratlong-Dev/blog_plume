@@ -14,12 +14,10 @@ http_response_code(403);
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= $calendarEnded ? 'Calendrier terminé' : 'Lecture à venir' ?> — <?= e($site['name']) ?></title>
-    <meta name="description" content="La page demandée n’existe pas. Retrouvez les rubriques du blog de L . Yann.">
-    <meta name="robots" content="<?= $site['production'] ? 'index, follow' : 'noindex, nofollow' ?>">
-    <?php if ($site['public_url'] !== ''): ?>
-        <link rel="canonical" href="<?= e(rtrim($site['public_url'], '/') . '/pages/obligatoires/404.php') ?>">
-    <?php endif; ?>
+    <?php
+    require_once __DIR__ . '/../includes/metadonnees.php';
+    afficher_metadonnees('indisponible', $site, ['availability' => $calendarEnded ? 'Calendrier terminé' : 'Lecture à venir']);
+    ?>
     <link rel="icon" href="<?= e(url('assets/img/identite/favicon.svg')) ?>" type="image/svg+xml">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= e(url('assets/img/identite/apple-touch-icon.png')) ?>">
     <link rel="stylesheet" href="<?= e(ressource('assets/css/styles.css')) ?>">

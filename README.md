@@ -32,7 +32,3 @@ Le calendrier dispose de son propre espace de gestion. Il permet de préparer le
 Le projet associe une identité visuelle printanière, une organisation éditoriale par formats et des outils de publication conçus autour des habitudes d’écriture de L . Yann. Il est développé en **PHP, HTML, CSS et JavaScript**, sans framework ni étape de compilation. Le serveur gère l’accès à l’administration et les dates d’ouverture des textes.
 
 Les ressources fixes sont séparées des textes et images ajoutés dans l’administration, afin de préserver les publications lors des mises à jour du site.
-
-## Droits et licence
-
-Ce dépôt présente le projet et le travail réalisé. **Merci de ne pas copier ni redistribuer le code, les textes, les photographies ou la maquette sans l’accord des titulaires des droits.** Voir le fichier [LICENSE](LICENSE). Les polices libres intégrées au site conservent les licences fournies dans leurs dossiers. L’éditeur Jodit est utilisé sous licence MIT, incluse avec la bibliothèque.

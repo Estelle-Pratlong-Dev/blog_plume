@@ -9,25 +9,14 @@ $textes = classement_lectures($publicTexts, $site['nouvelles_visibles'])['archiv
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Lire ou relire — <?= e($site['name']) ?></title>
-    <meta name="description" content="Retrouvez les romans terminés et les nouvelles à relire de L . Yann.">
-    <meta name="robots" content="<?= $site['production'] ? 'index, follow' : 'noindex, nofollow' ?>">
-    <?php if ($site['public_url'] !== ''): ?>
-        <link rel="canonical" href="<?= e(rtrim($site['public_url'], '/') . '/pages/lire-ou-relire.php') ?>">
-    <?php endif; ?>
+    <?php
+    require_once __DIR__ . '/../includes/metadonnees.php';
+    afficher_metadonnees('lire-ou-relire', $site, []);
+    ?>
     <link rel="icon" href="<?= e(url('assets/img/identite/favicon.svg')) ?>" type="image/svg+xml">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= e(url('assets/img/identite/apple-touch-icon.png')) ?>">
     <link rel="stylesheet" href="<?= e(ressource('assets/css/styles.css')) ?>">
     <link rel="stylesheet" href="<?= e(ressource('assets/css/cartes-lectures.css')) ?>">
-    <!-- ======================== APERÇU DES LIENS PARTAGÉS ======================== -->
-    <?php if ($site['public_url'] !== ''): ?>
-        <meta property="og:type" content="website">
-        <meta property="og:locale" content="fr_FR">
-        <meta property="og:title" content="Lire ou relire — <?= e($site['name']) ?>">
-        <meta property="og:description" content="Retrouvez les romans terminés et les nouvelles à relire de L . Yann.">
-        <meta property="og:url" content="<?= e(rtrim($site['public_url'], '/') . '/pages/lire-ou-relire.php') ?>">
-        <?php require __DIR__ . '/../includes/partage-social.php'; ?>
-    <?php endif; ?>
 </head>
 <body>
     <?php require __DIR__ . '/../includes/header.php'; ?>

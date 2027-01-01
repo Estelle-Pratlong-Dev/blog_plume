@@ -177,6 +177,28 @@ if (monthlyArea && form && editor) {
     });
   }
 
+  // Prépare les champs de dépôt et le repère commun, sans envoyer de fichier.
+  function registerImage(file, description, url) {
+    const key = [...crypto.getRandomValues(new Uint8Array(12))].map(byte => byte.toString(16).padStart(2, '0')).join('');
+    const fileField = document.createElement('input');
+    fileField.type = 'file';
+    fileField.name = 'images_integrees[' + key + ']';
+    fileField.hidden = true;
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    fileField.files = transfer.files;
+    const altField = document.createElement('input');
+    altField.type = 'hidden';
+    altField.name = 'images_descriptions[' + key + ']';
+    altField.value = description;
+    fileField.dataset.imageUpload = key;
+    altField.dataset.imageUpload = key;
+    monthlyArea.append(fileField, altField);
+    const record = { key, url, description };
+    window.monthlyImages.set(key, record);
+    return record;
+  }
+
   async function insertImages(target, files) {
     pendingImages++;
     try {
@@ -190,23 +212,8 @@ if (monthlyArea && form && editor) {
           if (description === null) continue;
           if (!description.trim() || description.trim().length > 250) throw new Error('Le titre de l’image doit contenir entre 1 et 250 caractères.');
           status.textContent = 'Préparation de l’image…';
-          const url = await readImage(file);
-          const key = [...crypto.getRandomValues(new Uint8Array(12))].map(byte => byte.toString(16).padStart(2, '0')).join('');
-          const fileField = document.createElement('input');
-          fileField.type = 'file';
-          fileField.name = 'images_integrees[' + key + ']';
-          fileField.hidden = true;
-          const transfer = new DataTransfer();
-          transfer.items.add(file);
-          fileField.files = transfer.files;
-          const altField = document.createElement('input');
-          altField.type = 'hidden';
-          altField.name = 'images_descriptions[' + key + ']';
-          altField.value = description.trim();
-          fileField.dataset.imageUpload = key;
-          altField.dataset.imageUpload = key;
-          monthlyArea.append(fileField, altField);
-          window.monthlyImages.set(key, { key, url, description: description.trim() });
+          const imageUrl = await readImage(file);
+          const { key, url } = registerImage(file, description.trim(), imageUrl);
           const image = document.createElement('img');
           image.src = url;
           image.alt = description.trim();
@@ -379,6 +386,39 @@ if (monthlyArea && form && editor) {
     homeSource.value = cleanHtml(homeEditor.innerHTML);
     const used = new Set([...((source.value + homeSource.value).matchAll(imagePattern))].map(match => match[1]));
     monthlyArea.querySelectorAll('[data-image-upload]').forEach(field => { field.disabled = !used.has(field.dataset.imageUpload); });
+  });
+  // Le DOCX remplace seulement le corps mensuel ; la présentation d’accueil reste intacte.
+  Object.assign(window.plumeEditorBridge, {
+    isPending: () => pendingImages > 0,
+    showError: error => {
+      status.textContent = error.message;
+      status.scrollIntoView({ block: 'center' });
+    },
+    getPreviewContent: () => ({ contenu: cleanHtml(editor.innerHTML), accueil_texte: cleanHtml(homeEditor.innerHTML) }),
+    setContent: html => {
+      editor.innerHTML = cleanHtml(html);
+      hydrate(editor);
+      editor.dispatchEvent(new Event('input', { bubbles: true }));
+    },
+    setMonthlyDocument: async (html, image, title) => {
+      pendingImages++;
+      try {
+        if (image) {
+          const bytes = Uint8Array.from(atob(image.base64), char => char.charCodeAt(0));
+          const file = new File([bytes], image.nom, { type: image.mime });
+          if (file.size > 15 * 1024 * 1024) throw new Error('L’image Word dépasse 15 Mo.');
+          const url = await readImage(file);
+          const description = window.prompt('Titre de l’image importée : décrivez ce qu’elle montre.', title || '');
+          if (!description?.trim() || description.trim().length > 250) throw new Error('Import annulé : le titre de l’image est obligatoire (250 caractères maximum).');
+          const record = registerImage(file, description.trim(), url);
+          const marker = '[[image:' + record.key + ']]';
+          html = html.includes('[[illustration]]') ? html.replaceAll('[[illustration]]', marker) : html + '<p>' + marker + '</p>';
+        }
+        window.plumeEditorBridge.setContent(html);
+      } finally {
+        pendingImages--;
+      }
+    }
   });
   document.querySelector('#preview-button')?.addEventListener('click', () => hydrate(document.querySelector('#preview-content')));
 }

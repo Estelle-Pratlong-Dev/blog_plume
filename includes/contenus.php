@@ -3,6 +3,76 @@
  * Le verrou couvre toute lecture/modification ; l’écriture passe par un fichier
  * temporaire puis un remplacement atomique, sans écraser un fichier corrompu.
  */
+// Refuse un dépôt incomplet avant lecture métier et avant toute réécriture.
+// Les champs facultatifs historiques restent compatibles ; aucune réparation implicite.
+function valider_depot(mixed $state): void
+{
+    $invalid = static function (): never {
+        throw new RuntimeException('Le fichier de données doit être vérifié avant toute écriture.');
+    };
+    if (!is_array($state)) {
+        $invalid();
+    }
+    foreach (['textes', 'comptes', 'tentatives'] as $collection) {
+        if (!isset($state[$collection]) || !is_array($state[$collection])) {
+            $invalid();
+        }
+    }
+    foreach ($state['textes'] as $id => $text) {
+        if (!is_string($id) || !is_array($text) || ($text['id'] ?? null) !== $id) {
+            $invalid();
+        }
+        foreach (['titre', 'categorie', 'statut', 'contenu', 'modifie_le'] as $field) {
+            if (!isset($text[$field]) || !is_string($text[$field])) {
+                $invalid();
+            }
+        }
+        if (!isset(categories()[$text['categorie']]) || !in_array($text['statut'], ['publie', 'brouillon'], true)
+            || !is_int($text['version'] ?? null) || $text['version'] < 0 || !is_int($text['ordre'] ?? null)) {
+            $invalid();
+        }
+        foreach (['image', 'image_accueil'] as $field) {
+            if (isset($text[$field]) && !is_array($text[$field])) {
+                $invalid();
+            }
+        }
+        if (isset($text['images_integrees']) && !is_array($text['images_integrees'])) {
+            $invalid();
+        }
+        foreach ([$text['image'] ?? null, $text['image_accueil'] ?? null, ...array_values($text['images_integrees'] ?? [])] as $image) {
+            if ($image !== null && (!is_array($image) || !is_string($image['fichier'] ?? null)
+                || !is_string($image['description'] ?? null) || !is_int($image['largeur'] ?? null)
+                || !is_int($image['hauteur'] ?? null) || $image['largeur'] <= 0 || $image['hauteur'] <= 0)) {
+                $invalid();
+            }
+        }
+    }
+    foreach ($state['comptes'] as $id => $account) {
+        if ($id !== 'admin' || !is_array($account) || ($account['identifiant'] ?? null) !== $id
+            || !is_string($account['mot_de_passe'] ?? null) || $account['mot_de_passe'] === '') {
+            $invalid();
+        }
+    }
+    foreach ($state['tentatives'] as $attempt) {
+        if (!is_array($attempt) || !is_string($attempt['adresse'] ?? null) || !is_int($attempt['instant'] ?? null)) {
+            $invalid();
+        }
+    }
+    if (isset($state['contact_secret']) && !is_string($state['contact_secret'])) {
+        $invalid();
+    }
+    if (isset($state['contact_limites'])) {
+        if (!is_array($state['contact_limites'])) {
+            $invalid();
+        }
+        foreach ($state['contact_limites'] as $entry) {
+            if (!is_array($entry) || !is_int($entry['nombre'] ?? null) || !is_int($entry['expiration'] ?? null)) {
+                $invalid();
+            }
+        }
+    }
+}
+
 function depot_operation(callable $operation, bool $write = false): mixed
 {
     $directory = __DIR__ . '/../storage';
@@ -19,13 +89,12 @@ function depot_operation(callable $operation, bool $write = false): mixed
         $state = ['textes' => [], 'comptes' => [], 'tentatives' => []];
         if (is_file($filename)) {
             $decoded = json_decode(file_get_contents($filename), true, 64, JSON_THROW_ON_ERROR);
-            if (!is_array($decoded) || !isset($decoded['textes'], $decoded['comptes'], $decoded['tentatives'])) {
-                throw new RuntimeException('Le fichier de données doit être vérifié avant toute écriture.');
-            }
+            valider_depot($decoded);
             $state = $decoded;
         }
         $result = $operation($state);
         if ($write) {
+            valider_depot($state);
             $json = json_encode($state, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
             $json = preg_replace_callback('/^ +/m', static fn(array $match): string => str_repeat(' ', (int) (strlen($match[0]) / 2)), $json);
             $temporary = tempnam($directory, 'ecriture-');

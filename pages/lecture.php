@@ -52,25 +52,14 @@ $hasImageSlot = $isMonthlyPage && str_contains($readingHtml, $imageSlot);
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($text['titre']) ?> — <?= e($site['name']) ?></title>
-    <meta name="description" content="<?= e($text['introduction'] ?: $text['titre']) ?>">
-    <meta name="robots" content="<?= $site['production'] && !$isAdminPreview ? 'index, follow' : 'noindex, nofollow' ?>">
-    <?php if (!$isAdminPreview && $site['public_url'] !== ''): ?>
-        <link rel="canonical" href="<?= e(rtrim($site['public_url'], '/') . '/pages/lecture.php?texte=' . rawurlencode($slug)) ?>">
-    <?php endif; ?>
+    <?php
+    require_once __DIR__ . '/../includes/metadonnees.php';
+    afficher_metadonnees('lecture', $site, ['title' => $text['titre'], 'description' => $text['introduction'] ?: $text['titre'], 'slug' => rawurlencode($slug), 'private' => $isAdminPreview]);
+    ?>
     <link rel="icon" href="<?= e(url('assets/img/identite/favicon.svg')) ?>" type="image/svg+xml">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= e(url('assets/img/identite/apple-touch-icon.png')) ?>">
     <link rel="stylesheet" href="<?= e(ressource('assets/css/styles.css')) ?>">
     <link rel="stylesheet" href="<?= e(ressource('assets/css/lecture.css')) ?>">
-    <!-- ======================== APERÇU DES LIENS PARTAGÉS ======================== -->
-    <?php if (!$isAdminPreview && $site['public_url'] !== ''): ?>
-        <meta property="og:type" content="article">
-        <meta property="og:locale" content="fr_FR">
-        <meta property="og:title" content="<?= e($text['titre']) ?> — <?= e($site['name']) ?>">
-        <meta property="og:description" content="<?= e($text['introduction'] ?: $text['titre']) ?>">
-        <meta property="og:url" content="<?= e(rtrim($site['public_url'], '/') . '/pages/lecture.php?texte=' . rawurlencode($slug)) ?>">
-        <?php require __DIR__ . '/../includes/partage-social.php'; ?>
-    <?php endif; ?>
 </head>
 <body>
     <?php require __DIR__ . '/../includes/header.php'; ?>

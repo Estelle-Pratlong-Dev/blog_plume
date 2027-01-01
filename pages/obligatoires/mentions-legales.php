@@ -7,12 +7,10 @@ $currentPage = 'mentions-legales.php';
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mentions légales — <?= e($site['name']) ?></title>
-    <meta name="description" content="Informations relatives à l’édition et à la réalisation du blog de L . Yann.">
-    <meta name="robots" content="<?= $site['production'] ? 'index, follow' : 'noindex, nofollow' ?>">
-    <?php if ($site['public_url'] !== ''): ?>
-        <link rel="canonical" href="<?= e(rtrim($site['public_url'], '/') . '/pages/obligatoires/mentions-legales.php') ?>">
-    <?php endif; ?>
+    <?php
+    require_once __DIR__ . '/../../includes/metadonnees.php';
+    afficher_metadonnees('mentions-legales', $site, []);
+    ?>
     <link rel="icon" href="<?= e(url('assets/img/identite/favicon.svg')) ?>" type="image/svg+xml">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= e(url('assets/img/identite/apple-touch-icon.png')) ?>">
     <link rel="stylesheet" href="<?= e(ressource('assets/css/styles.css')) ?>">
