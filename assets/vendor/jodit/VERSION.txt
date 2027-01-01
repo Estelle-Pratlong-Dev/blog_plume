@@ -1,0 +1,5 @@
+Jodit 4.22.5
+Source : https://registry.npmjs.org/jodit
+Licence : MIT (voir LICENSE.txt)
+Intégrité du paquet vérifiée : sha512-G/r+KoBdV1Qleb9SO3grDiowbn2gmyzdTCqQmcKGh61odFVcAdGHxPQEz+abcuTZ1/bT7RM3YdDaeepZ30rPrQ==
+Fichiers officiels non minifiés, hébergés avec le projet.

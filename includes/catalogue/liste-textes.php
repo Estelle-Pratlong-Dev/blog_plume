@@ -37,7 +37,7 @@ if (($cartesGrille ?? false) && $selection !== []) {
                             <a class="reading-card-illustration" href="<?= e(url('pages/lecture.php?texte=' . rawurlencode($slug))) ?>">
                                 <img src="<?= e(url('pages/image-texte.php?texte=' . rawurlencode($slug) . '&v=' . (int) $text['version'])) ?>" width="<?= (int) $text['image']['largeur'] ?>" height="<?= (int) $text['image']['hauteur'] ?>" alt="<?= e($text['image']['description']) ?>" loading="lazy">
                             </a>
-                            <figcaption class="image-credit"><?= nl2br(e($text['image']['credit'] ?? '')) ?></figcaption>
+                            <figcaption class="image-credit"><?= html_editorial($text['image']['credit'] ?? '') ?></figcaption>
                         </figure>
                     <?php else: ?>
                         <a class="reading-card-illustration" href="<?= e(url('pages/lecture.php?texte=' . rawurlencode($slug))) ?>">

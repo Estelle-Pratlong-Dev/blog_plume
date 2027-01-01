@@ -333,6 +333,24 @@ function normaliser_espacement_paragraphes(string $html): string
     }, $html);
 }
 
+// Texte éditorial facultatif : anciens textes bruts et nouvelles mises en forme restent compatibles.
+function html_editorial(string $value): string
+{
+    $plain = html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    if (preg_match('/^[\s\x{00A0}\x{200B}]*$/u', $plain)) {
+        return '';
+    }
+    return nettoyer_contenu(preg_match('/<[^>]+>/', $value) ? $value : '<p>' . nl2br(e($value)) . '</p>');
+}
+
+// Les formulaires de réponse reçoivent du texte lisible, jamais le HTML de l’éditeur.
+function texte_editorial_brut(string $value): string
+{
+    $value = preg_replace('/<\/(p|h2|h3|li|blockquote)>|<br\s*\/?>/i', "\n", $value);
+    $value = preg_replace('/\[\[image:[^\]]+\]\]/', '', $value);
+    return trim(html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+}
+
 function enregistrer_texte(array $input, ?string $existingId = null, ?string $initialId = null, ?array $image = null, bool $replaceImage = false, ?array $homeImage = null, bool $replaceHomeImage = false, ?array $inlineImages = null): string
 {
     foreach (['titre', 'categorie', 'statut', 'introduction', 'contenu', 'mois_invite', 'consigne', 'date_publication', 'accueil_titre', 'accueil_texte', 'accueil_lien'] as $field) {
@@ -343,7 +361,7 @@ function enregistrer_texte(array $input, ?string $existingId = null, ?string $in
     if ($replaceImage && $image !== null && (!is_string($image['description'] ?? null) || trim($image['description']) === '' || mb_strlen($image['description']) > 250)) {
         throw new InvalidArgumentException('Une image associée doit avoir une description alternative de 1 à 250 caractères.');
     }
-    if ($replaceImage && $image !== null && (!is_string($image['credit'] ?? '') || mb_strlen($image['credit'] ?? '') > 500)) {
+    if ($replaceImage && $image !== null && (!is_string($image['credit'] ?? '') || (mb_strlen($image['credit'] ?? '') > 5000 || mb_strlen(texte_editorial_brut($image['credit'] ?? '')) > 500))) {
         throw new InvalidArgumentException('Le crédit de l’image doit contenir au maximum 500 caractères.');
     }
     // Présentation sur l’accueil, indépendante du contenu mensuel.
@@ -354,6 +372,9 @@ function enregistrer_texte(array $input, ?string $existingId = null, ?string $in
     }
     if ($replaceHomeImage && $homeImage !== null && (!is_string($homeImage['description'] ?? null) || trim($homeImage['description']) === '' || mb_strlen($homeImage['description']) > 250)) {
         throw new InvalidArgumentException('Décrivez l’image de l’accueil en 250 caractères maximum.');
+    }
+    if ($replaceImage && $image !== null) {
+        $image['credit'] = html_editorial($image['credit'] ?? '');
     }
     $font = $input['police'] ?? 'defaut';
     if (!is_string($font) || !isset(polices_lecture()[$font])) {
@@ -394,9 +415,10 @@ function enregistrer_texte(array $input, ?string $existingId = null, ?string $in
     // Une micro-fiction peut partir de trois éléments ou d’une consigne libre.
     $elements = [];
     $instruction = trim((string) ($input['consigne'] ?? ''));
-    if (mb_strlen($instruction) > 2000) {
+    if (mb_strlen($instruction) > 20000 || mb_strlen(texte_editorial_brut($instruction)) > 2000) {
         throw new InvalidArgumentException('La contrainte doit contenir au maximum 2 000 caractères.');
     }
+    $instruction = html_editorial($instruction);
     if ($category === 'microfictions') {
         for ($index = 1; $index <= 3; $index++) {
             $value = $input['element_' . $index] ?? '';
@@ -471,21 +493,21 @@ function enregistrer_texte(array $input, ?string $existingId = null, ?string $in
             }
             unset($other);
         }
-        // Seules les images référencées dans les deux champs mensuels sont conservées.
-        $monthlyImages = $category === 'ephemere' ? ($inlineImages ?? $previous['images_integrees'] ?? []) : [];
+        // Seules les images référencées dans les champs éditoriaux sont conservées.
+        $embeddedImages = $inlineImages ?? $previous['images_integrees'] ?? [];
         $homeContent = $homeContent ?? ($previous['accueil_texte'] ?? '');
-        preg_match_all('/\[\[image:([a-f0-9]{24})(?::(left|center|right):(original|small|medium|large))?\]\]/', $content . $homeContent, $imageMatches);
+        preg_match_all('/\[\[image:([a-f0-9]{24})(?::(left|center|right):(original|small|medium|large|w(?:[1-9][0-9]?|100)))?\]\]/', $content . $homeContent . $instruction, $imageMatches);
         $imageKeys = array_unique($imageMatches[1]);
         if (count($imageKeys) > 20) {
-            throw new InvalidArgumentException('Limitez la page et sa présentation à 20 images intégrées.');
+            throw new InvalidArgumentException('Limitez la publication à 20 images intégrées.');
         }
         foreach ($imageKeys as $key) {
-            $inline = $monthlyImages[$key] ?? null;
+            $inline = $embeddedImages[$key] ?? null;
             if (!is_array($inline) || !is_string($inline['description'] ?? null) || trim($inline['description']) === '' || mb_strlen($inline['description']) > 250 || !preg_match('/^[a-f0-9]{32}\.(jpg|png|webp)$/D', $inline['fichier'] ?? '')) {
                 throw new InvalidArgumentException('Une image intégrée est manquante ou sans description. Ajoutez-la à nouveau avant d’enregistrer.');
             }
         }
-        $monthlyImages = array_intersect_key($monthlyImages, array_flip($imageKeys));
+        $embeddedImages = array_intersect_key($embeddedImages, array_flip($imageKeys));
         $state['textes'][$id] = [
             'id' => $id,
             'titre' => $title,
@@ -493,7 +515,7 @@ function enregistrer_texte(array $input, ?string $existingId = null, ?string $in
             'introduction' => $intro,
             'accueil_titre' => $category === 'ephemere' ? trim($input['accueil_titre'] ?? $previous['accueil_titre'] ?? '') : '',
             'accueil_texte' => $category === 'ephemere' ? $homeContent : '',
-            'images_integrees' => $monthlyImages,
+            'images_integrees' => $embeddedImages,
             'accueil_lien' => $category === 'ephemere' ? trim($input['accueil_lien'] ?? $previous['accueil_lien'] ?? '') : '',
             'image_accueil' => $category === 'ephemere' ? ($replaceHomeImage ? $homeImage : ($previous['image_accueil'] ?? null)) : null,
             'contenu' => $content,

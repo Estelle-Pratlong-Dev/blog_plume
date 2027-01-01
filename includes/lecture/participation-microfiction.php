@@ -2,13 +2,14 @@
 /* Variable attendue : $text, publication avec trois éléments et/ou une consigne.
  * Bloc commun à la liste des micro-fictions et à leur page de lecture.
  */
+require_once __DIR__ . '/../images-texte.php';
 ?>
 <?php if ($text['categorie'] === 'microfictions' && (count($text['elements'] ?? []) === 3 || !empty($text['consigne']))): ?>
     <div class="microfiction-participation">
         <?php if (empty($hasConstraints)): ?>
             <p class="eyebrow">Contraintes du jour :</p>
             <?php if (!empty($text['consigne'])): ?>
-                <p><?= nl2br(e($text['consigne'])) ?></p>
+                <div class="editorial-constraint"><?= afficher_images_contenu(html_editorial($text['consigne']), $text, $isAdminPreview ?? false) ?></div>
             <?php endif; ?>
             <?php if (count($text['elements'] ?? []) === 3): ?>
                 <p>Les mots imposés</p>

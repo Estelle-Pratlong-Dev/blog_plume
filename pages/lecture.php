@@ -5,7 +5,7 @@ $currentPage = 'lecture.php';
 require_once __DIR__ . '/../includes/contenus.php';
 require_once __DIR__ . '/../includes/images-texte.php';
 header($isAdminPreview ? 'Cache-Control: no-store, private' : 'Cache-Control: no-store');
-$textes = tous_textes();
+$textes = isset($monthlyPreview) ? [$monthlyPreview['id'] => $monthlyPreview] : tous_textes();
 $slug = is_string($_GET['texte'] ?? null) ? $_GET['texte'] : '';
 if (!isset($textes[$slug]) || (!$isAdminPreview && $textes[$slug]['statut'] !== 'publie')) {
     require __DIR__ . '/obligatoires/404.php';

@@ -89,7 +89,7 @@ function supprimer_image_texte(?array $image): void
 // Remplace uniquement les repères enregistrés, jamais des URL ou du HTML reçus du navigateur.
 function afficher_images_contenu(string $html, array $text, bool $admin = false): string
 {
-    return preg_replace_callback('/\[\[image:([a-f0-9]{24})(?::(left|center|right):(original|small|medium|large))?\]\]/', static function (array $match) use ($text, $admin): string {
+    return preg_replace_callback('/\[\[image:([a-f0-9]{24})(?::(left|center|right):(original|small|medium|large|w(?:[1-9][0-9]?|100)))?\]\]/', static function (array $match) use ($text, $admin): string {
         $image = $text['images_integrees'][$match[1]] ?? null;
         if (!is_array($image)) {
             return '';
@@ -97,8 +97,14 @@ function afficher_images_contenu(string $html, array $text, bool $admin = false)
         $src = url(($admin ? 'admin/image.php' : 'pages/image-texte.php') . '?texte=' . rawurlencode($text['id']) . '&element=' . $match[1] . '&v=' . (int) $text['version']);
         $position = $match[2] ?? 'center';
         $size = $match[3] ?? 'original';
-        $classes = 'content-image content-image--' . $position . ' content-image--' . $size;
-        return '<img class="' . e($classes) . '" src="' . e($src) . '" alt="' . e($image['description']) . '" width="' . (int) $image['largeur'] . '" height="' . (int) $image['hauteur'] . '" loading="lazy">';
+        $classes = 'content-image content-image--' . $position;
+        $widthStyle = '';
+        if (preg_match('/^w([1-9][0-9]?|100)$/D', $size, $widthMatch)) {
+            $widthStyle = ' style="width: ' . (int) $widthMatch[1] . '%"';
+        } else {
+            $classes .= ' content-image--' . $size;
+        }
+        return '<img class="' . e($classes) . '"' . $widthStyle . ' src="' . e($src) . '" alt="' . e($image['description']) . '" width="' . (int) $image['largeur'] . '" height="' . (int) $image['hauteur'] . '" loading="lazy">';
     }, $html);
 }
 

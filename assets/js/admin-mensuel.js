@@ -8,7 +8,7 @@ if (monthlyArea && form && editor) {
   const ranges = new Map();
   let pendingImages = 0;
   const targets = [editor, homeEditor];
-  const imagePattern = /\[\[image:([a-f0-9]{24})(?::(left|center|right):(original|small|medium|large))?\]\]/g;
+  const imagePattern = /\[\[image:([a-f0-9]{24})(?::(left|center|right):(original|small|medium|large|w(?:[1-9][0-9]?|100)))?\]\]/g;
 
   // Une même image peut avoir des positions différentes dans les deux textes.
   let selectedImage = null;
@@ -16,10 +16,11 @@ if (monthlyArea && form && editor) {
 
   function prepareImage(image) {
     const position = ['left', 'center', 'right'].includes(image.dataset.imagePosition) ? image.dataset.imagePosition : 'center';
-    const size = ['original', 'small', 'medium', 'large'].includes(image.dataset.imageSize) ? image.dataset.imageSize : 'original';
+    const size = (['original', 'small', 'medium', 'large'].includes(image.dataset.imageSize) || /^w([1-9][0-9]?|100)$/.test(image.dataset.imageSize)) ? image.dataset.imageSize : 'original';
     image.dataset.imagePosition = position;
     image.dataset.imageSize = size;
     image.className = 'content-image content-image--' + position + ' content-image--' + size;
+    image.style.width = /^w([1-9][0-9]?|100)$/.test(size) ? size.slice(1) + '%' : '';
     image.tabIndex = 0;
     image.title = 'Sélectionner cette image pour régler sa position et sa taille';
   }
@@ -30,7 +31,14 @@ if (monthlyArea && form && editor) {
       tools.querySelectorAll('select, button').forEach(control => { control.disabled = !active; });
       if (active) {
         tools.querySelector('[data-image-position]').value = selectedImage.dataset.imagePosition;
-        tools.querySelector('[data-image-size]').value = selectedImage.dataset.imageSize;
+        const sizeControl = tools.querySelector('[data-image-size]');
+        sizeControl.querySelectorAll('[data-custom-width]').forEach(option => option.remove());
+        if (/^w([1-9][0-9]?|100)$/.test(selectedImage.dataset.imageSize)) {
+            const custom = new Option('Personnalisée (' + selectedImage.dataset.imageSize.slice(1) + ' %)', selectedImage.dataset.imageSize);
+            custom.dataset.customWidth = 'true';
+            sizeControl.add(custom);
+        }
+        sizeControl.value = selectedImage.dataset.imageSize;
       }
     });
   }
@@ -372,5 +380,5 @@ if (monthlyArea && form && editor) {
     const used = new Set([...((source.value + homeSource.value).matchAll(imagePattern))].map(match => match[1]));
     monthlyArea.querySelectorAll('[data-image-upload]').forEach(field => { field.disabled = !used.has(field.dataset.imageUpload); });
   });
-  document.querySelector('#preview-button').addEventListener('click', () => hydrate(document.querySelector('#preview-content')));
+  document.querySelector('#preview-button')?.addEventListener('click', () => hydrate(document.querySelector('#preview-content')));
 }

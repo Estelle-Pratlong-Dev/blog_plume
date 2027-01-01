@@ -23,7 +23,7 @@ L . Yann souhaitait partager ses textes sur un site personnel et gérer ses publ
 
 L’espace privé rassemble les brouillons, les textes programmés et les publications. L . Yann peut coller son texte ou déposer un document Word, relire l’aperçu, ajouter une illustration et choisir la date de publication. L’import reprend les mises en forme courantes et peut extraire une image intégrée selon la structure du document.
 
-La page mensuelle possède aussi une présentation personnalisable sur l’accueil. Les deux zones de texte permettent d’insérer des images par bouton ou glisser-déposer, avec un texte alternatif obligatoire.
+La page mensuelle possède aussi une présentation personnalisable sur l’accueil. Les champs de rédaction de toutes les rubriques utilisent l’éditeur visuel Jodit : mise en forme, annuler/rétablir et insertion d’images par bouton ou glisser-déposer, avec un texte alternatif obligatoire. Une aide courte et des astuces dépliables accompagnent les champs.
 
 Le calendrier dispose de son propre espace de gestion. Il permet de préparer les histoires par jour et par édition, y compris pour l’année suivante. Les brouillons et les textes dont la date d’ouverture est à venir restent accessibles en aperçu dans l’espace privé.
 
@@ -35,4 +35,4 @@ Les ressources fixes sont séparées des textes et images ajoutés dans l’admi
 
 ## Droits et licence
 
-Ce dépôt présente le projet et le travail réalisé. **Merci de ne pas copier ni redistribuer le code, les textes, les photographies ou la maquette sans l’accord des titulaires des droits.** Voir le fichier [LICENSE](LICENSE). Les polices libres intégrées au site conservent les licences fournies dans leurs dossiers.
+Ce dépôt présente le projet et le travail réalisé. **Merci de ne pas copier ni redistribuer le code, les textes, les photographies ou la maquette sans l’accord des titulaires des droits.** Voir le fichier [LICENSE](LICENSE). Les polices libres intégrées au site conservent les licences fournies dans leurs dossiers. L’éditeur Jodit est utilisé sous licence MIT, incluse avec la bibliothèque.

@@ -780,7 +780,8 @@ Mise en forme des pages mensuelles importées depuis Word
 
 /* Contenir l’habillage dans son texte pour préserver les sections suivantes. */
 .month-introduction,
-.reading-text--monthly {
+.reading-text,
+.editorial-constraint {
     display: flow-root;
 }
 
@@ -813,4 +814,12 @@ Tailles éditoriales : valeurs relatives à la zone, sans cumul des spans imbriq
 
 .text-size-xlarge {
     font-size: calc(var(--editable-font-size) * 1.4);
+}
+
+/* Les crédits peuvent être mis en forme sans ajouter de grandes marges sous les visuels. */
+.image-credit p {
+    margin: 0;
+}
+.image-credit p + p {
+    margin-top: 0.35em;
 }

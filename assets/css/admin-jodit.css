@@ -1,0 +1,65 @@
+/***************************************************************
+Jodit : rythme éditorial et images dans toutes les rubriques de l’administration
+***************************************************************/
+.jodit-wysiwyg {
+    --editable-font-size: 1.15rem;
+    font-family: var(--font-body);
+    font-size: 1.15rem;
+    line-height: 1.55;
+    display: flow-root;
+}
+.jodit-wysiwyg p {
+    margin: 0 0 0.3em;
+}
+.jodit-wysiwyg p:empty {
+    min-height: 1.1em;
+}
+.jodit-wysiwyg img {
+    max-width: 100%;
+    height: auto;
+}
+.jodit-container {
+    margin-block: 0.5rem 1rem;
+}
+.jodit-container .jodit-wysiwyg {
+    min-height: 320px;
+}
+
+/***************************************************************
+Aide courte sous chaque champ ; détails accessibles au clavier
+***************************************************************/
+.editor-help-note {
+    margin-block: 0.5rem;
+    font-size: 0.9rem;
+}
+.editor-help {
+    margin-block: 0.5rem 1.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    background: var(--panel-background);
+}
+.editor-help summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+.editor-help ul {
+    margin-block: 0.75rem 0;
+    padding-left: 1.25rem;
+}
+.editor-help li + li {
+    margin-top: 0.5rem;
+}
+
+.editor-help kbd {
+    padding: 0.1em 0.35em;
+    border: 1px solid var(--border-color);
+    border-radius: 0.2em;
+    background: var(--panel-background);
+    font: inherit;
+    font-style: italic;
+    white-space: nowrap;
+}
+.monthly-page-section {
+    margin-bottom: 2rem;
+}

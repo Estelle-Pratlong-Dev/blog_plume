@@ -1,16 +1,17 @@
 <?php
-require __DIR__ . '/../includes/bootstrap.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../includes/contenus.php';
 require_once __DIR__ . '/../includes/images-texte.php';
 $currentPage = 'index.php';
 $now = horloge_publication($site);
 $monthlyPages = pages_mensuelles(textes_publics($site, $now));
-$monthlyPage = reset($monthlyPages);
+$monthlyPage = $monthlyPreview ?? reset($monthlyPages);
 // Annoncer le calendrier sur l’accueil le mois précédent, si aucune page du mois ne le remplace.
 $adventStart = debut_jour_avent($site, 1);
 $showAdventPreview = calendrier_avent_en_cours($site, $now)
     || (!$monthlyPage && $site['ephemere']['mode'] === 'avent'
         && $now >= $adventStart->modify('-1 month') && $now < $adventStart);
+if (isset($monthlyPreview)) { $showAdventPreview = false; }
 ?>
 <!doctype html>
 <html lang="fr">

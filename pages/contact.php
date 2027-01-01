@@ -27,7 +27,7 @@ if ($selectedCategory === 'microfiction' && $referenceId !== '') {
         $prefilledSubject = mb_substr('Proposition : ' . $reference['titre'], 0, 120);
         $prefilledMessage = "Bonjour,\n\nJe vous propose une micro-fiction inspirée de « " . $reference['titre'] . " ».\n\n";
         if (!empty($reference['consigne'])) {
-            $prefilledMessage .= "Consigne :\n" . $reference['consigne'] . "\n\n";
+            $prefilledMessage .= "Consigne :\n" . texte_editorial_brut($reference['consigne']) . "\n\n";
         }
         if (count($reference['elements'] ?? []) === 3) {
             $prefilledMessage .= "Les trois éléments :\n";

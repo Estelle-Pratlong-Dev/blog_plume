@@ -11,6 +11,12 @@ if ($id !== null && !isset($texts[$id])) {
 $newCategory = in_array($_GET['rubrique'] ?? '', ['microfictions', 'nouvelles', 'romans', 'ephemere', 'avent'], true) ? $_GET['rubrique'] : 'microfictions';
 $category = $id === null ? $newCategory : $texts[$id]['categorie'];
 $isMonthly = $category === 'ephemere';
+// Toutes les rubriques utilisent Jodit ; le paramètre classique reste un secours.
+$useJodit = ($_GET['editeur'] ?? '') !== 'classique';
+if ($useJodit) {
+    // Les styles produits par l’éditeur restent limités à cette page admin authentifiée.
+    header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+}
 $defaultYear = (int) horloge_publication($site)->format('Y');
 $selectedYear = filter_var($_GET['annee'] ?? $defaultYear, FILTER_VALIDATE_INT, ['options' => ['min_range' => 2000, 'max_range' => 2099]]) ?: $defaultYear;
 $text = $id === null ? ['titre' => '', 'categorie' => $newCategory, 'introduction' => '', 'contenu' => '<p></p>', 'statut' => 'brouillon', 'jour' => '', 'mois_invite' => $isMonthly ? '' : horloge_publication($site)->format('Y-m'), 'ordre' => 0, 'version' => 0] : $texts[$id];
@@ -24,6 +30,9 @@ if (!empty($text['elements'])) {
 $text['date_publication'] = (date_publication_texte($text, $site) ?? horloge_publication($site))->format('Y-m-d');
 foreach (['accueil_titre', 'accueil_texte', 'accueil_lien'] as $field) {
     $text[$field] ??= '';
+}
+if ($isMonthly && trim($text['accueil_lien']) === '') {
+    $text['accueil_lien'] = 'Découvrir le rendez-vous du mois';
 }
 $error = '';
 $imageCredit = $text['image']['credit'] ?? '';
@@ -41,9 +50,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$postTooLarge) {
         $image = $isMonthly ? null : ($text['image'] ?? null);
         $description = $isMonthly ? ($text['image']['description'] ?? '') : champ_post('image_description');
         $imageCredit = $isMonthly ? ($text['image']['credit'] ?? '') : trim(champ_post('image_credit'));
-        if (mb_strlen($imageCredit) > 500) {
+        if (mb_strlen($imageCredit) > 5000 || mb_strlen(texte_editorial_brut($imageCredit)) > 500) {
             throw new InvalidArgumentException('Le crédit de l’image doit contenir au maximum 500 caractères.');
         }
+        $imageCredit = html_editorial($imageCredit);
         if (mb_strlen($description) > 250) {
             throw new InvalidArgumentException('Le titre de l’image ne doit pas dépasser 250 caractères.');
         }
@@ -66,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$postTooLarge) {
         }
         $homeImage = $text['image_accueil'] ?? null;
         $inlineImages = $text['images_integrees'] ?? [];
-        if ($isMonthly && isset($_FILES['images_integrees'])) {
+        if (isset($_FILES['images_integrees'])) {
             $uploads = $_FILES['images_integrees'];
             $errors = $uploads['error'] ?? null;
             $descriptions = $_POST['images_descriptions'] ?? [];
@@ -83,6 +93,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$postTooLarge) {
                 }
                 $newInlineImages[$key] = recevoir_image_texte($file, $descriptions[$key]);
                 $inlineImages[$key] = $newInlineImages[$key];
+            }
+        }
+        if (isset($_POST['images_titres'])) {
+            if (!is_array($_POST['images_titres'])) {
+                throw new InvalidArgumentException('Les titres des images sont invalides.');
+            }
+            foreach ($_POST['images_titres'] as $key => $description) {
+                if (!isset($inlineImages[$key]) || !is_string($description) || trim($description) === '' || mb_strlen($description) > 250) {
+                    throw new InvalidArgumentException('Chaque image doit conserver un titre de 1 à 250 caractères.');
+                }
+                $inlineImages[$key]['description'] = trim($description);
             }
         }
         $input = $_POST;
@@ -107,7 +128,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$postTooLarge) {
                 supprimer_image_texte($inline);
             }
         }
-        header('Location: ' . url('admin/editer.php?id=' . rawurlencode($savedId) . '&enregistre=1'), true, 303);
+        header('Location: ' . url('admin/editer.php?id=' . rawurlencode($savedId) . '&enregistre=1' . (!$useJodit ? '&editeur=classique' : '')), true, 303);
         exit;
     } catch (InvalidArgumentException | RuntimeException $exception) {
         supprimer_image_texte($newImage);
@@ -150,13 +171,15 @@ require __DIR__ . '/_entete.php';
         <!-- =============================== ÉDITION =============================== -->
         <?php if ($error !== ''): ?><p class="notice" role="alert"><?= e($error) ?></p><?php endif; ?>
         <?php if (isset($_GET['enregistre'])): ?><p class="save-status" role="status">Texte enregistré. <?= texte_visible($text, $site) ? 'Il est visible sur le blog.' : 'Il reste invisible au public tant que son statut ou sa date ne le permet pas.' ?></p><?php endif; ?>
-        <form class="admin-form" id="edition" method="post" enctype="multipart/form-data" data-fonts="<?= e(json_encode(array_keys(polices_lecture()))) ?>" data-import-url="<?= e(url('admin/importer.php')) ?>" data-advent-days="<?= e(json_encode($occupiedDays, JSON_FORCE_OBJECT)) ?>">
+        <form class="admin-form" id="edition"<?= $useJodit ? ' data-editor-jodit="true"' : '' ?> method="post" enctype="multipart/form-data" data-fonts="<?= e(json_encode(array_keys(polices_lecture()))) ?>" data-preview-url="<?= e(url('admin/previsualiser-mensuel.php')) ?>" data-import-url="<?= e(url('admin/importer.php')) ?>" data-advent-days="<?= e(json_encode($occupiedDays, JSON_FORCE_OBJECT)) ?>">
             <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
             <input type="hidden" name="police" id="police" value="<?= e($text['police']) ?>">
             <input type="hidden" name="version" value="<?= (int) $text['version'] ?>">
             <input type="hidden" name="categorie" value="<?= e($category) ?>">
             <p class="muted">Les champs marqués d’un astérisque (*) sont obligatoires.</p>
-            <?php if (!$isMonthly): ?>
+            <?php if ($isMonthly): ?>
+                <fieldset class="editor-image monthly-page-section"><legend>La page « De moi en mois »</legend>
+            <?php endif; ?>
                 <!-- =========================== IMPORT WORD =========================== -->
                 <div class="docx-drop" id="docx-drop">
                     <label for="document">Importer un document Word (facultatif)</label>
@@ -165,12 +188,10 @@ require __DIR__ . '/_entete.php';
                     </div>
                     <input id="document" type="file" accept=".docx" aria-describedby="docx-help">
                     <button id="importer-document" class="button" type="button">Importer le document sélectionné</button>
-                    <p class="muted" id="docx-help">Format DOCX, 15 Mo maximum. L’import préremplit le titre, la contrainte repérée, le récit et, si possible, une image intégrée. Vérifiez le résultat avant d’enregistrer. Le fichier original n’est pas conservé sur le site.</p>
+                    <p class="muted" id="docx-help">Format DOCX, 15 Mo maximum. <?= $isMonthly ? 'L’import remplit le titre et le contenu de la page mensuelle, avec l’image reconnue. La présentation de l’accueil et le mois choisi restent inchangés.' : 'L’import préremplit le titre, la contrainte repérée, le récit et, si possible, une image intégrée.' ?> Vérifiez le résultat avant d’enregistrer. Le fichier original n’est pas conservé sur le site.</p>
                     <p id="import-status" role="status" aria-live="polite"></p>
                     <p id="import-success" class="import-success" aria-hidden="true" hidden>Import Word réussi. Vérifiez les champs avant d’enregistrer.</p>
                 </div>
-            <?php endif; ?>
-
             <div class="editor-fields">
                 <div>
                     <label for="titre">Titre du texte <span aria-hidden="true">*</span></label>
@@ -217,7 +238,10 @@ require __DIR__ . '/_entete.php';
             </div>
             <?php if ($category === 'microfictions'): ?>
             <label for="consigne">Contrainte <span aria-hidden="true">*</span></label>
-            <textarea id="consigne" name="consigne" rows="3" required maxlength="2000" aria-describedby="contrainte-help"><?= e($text['consigne']) ?></textarea>
+            <textarea id="consigne" name="consigne" rows="3" required maxlength="20000" aria-describedby="contrainte-help"><?= e($text['consigne']) ?></textarea>
+            <?php if ($useJodit): ?>
+                <?php $editorHelpId = 'consigne'; require __DIR__ . '/../includes/admin/aide-editeur.php'; ?>
+            <?php endif; ?>
             <p class="muted" id="contrainte-help">Indiquez aussi les mots imposés ici, s’il y en a.</p>
             <?php endif; ?>
             <?php if (!$isMonthly): ?>
@@ -231,49 +255,16 @@ require __DIR__ . '/_entete.php';
                 <input id="image-description" name="image_description" maxlength="250" aria-describedby="image-title-help" data-has-image="<?= !empty($text['image']) ? 'true' : 'false' ?>"<?= !empty($text['image']) ? ' required' : '' ?> value="<?= e($text['image']['description'] ?? '') ?>">
                 <p class="muted" id="image-title-help">Décrivez brièvement ce que montre l’image. Ce texte sert aussi aux personnes qui utilisent un lecteur d’écran. Ce titre est important pour le référencement Google.</p>
                 <label for="image-credit">Crédit de l’image — auteur, source et licence si connus</label>
-                <textarea id="image-credit" name="image_credit" rows="2" maxlength="500" aria-describedby="image-credit-help"><?= e($imageCredit) ?></textarea>
+                <textarea id="image-credit" name="image_credit" rows="2" maxlength="5000" aria-describedby="image-credit-help"><?= e($imageCredit) ?></textarea>
+                <?php if ($useJodit): ?>
+                    <?php $editorHelpId = 'image-credit'; require __DIR__ . '/../includes/admin/aide-editeur.php'; ?>
+                <?php endif; ?>
                 <p class="muted" id="image-credit-help">Ce crédit est affiché sous le visuel. Renseignez les informations et les conditions d’utilisation fournies avec l’image ; le titre de l’image reste distinct.</p>
                 <?php if (!empty($text['image']) && $id !== null): ?>
                     <img class="editor-image-preview" src="<?= e(url('admin/image.php?texte=' . rawurlencode($id) . '&v=' . (int) $text['version'])) ?>" alt="<?= e($text['image']['description'] ?? '') ?>">
                     <label><input type="checkbox" name="retirer_image" value="1"> Retirer l’image lors de l’enregistrement</label>
                 <?php endif; ?>
             </fieldset>
-            <?php endif; ?>
-
-            <?php if ($isMonthly): ?>
-                <!-- ====================== APERÇU SUR L’ACCUEIL ====================== -->
-                <fieldset class="editor-image">
-                    <legend>Aperçu sur l’accueil — De moi en mois</legend>
-                    <p class="muted">Cette présentation apparaît automatiquement pendant le mois choisi. Elle est indépendante du contenu de la page mensuelle.</p>
-                    <label for="accueil-titre">Titre de l’aperçu</label>
-                    <input id="accueil-titre" name="accueil_titre" maxlength="180" value="<?= e($text['accueil_titre']) ?>">
-                    <p class="muted">Si ce champ est vide, le titre de la page est utilisé.</p>
-                    <label for="accueil-texte">Texte de présentation</label>
-                    <textarea id="accueil-texte" name="accueil_texte" rows="5" maxlength="20000"><?= e($text['accueil_texte']) ?></textarea>
-                    <div id="accueil-rich-editor" hidden>
-                        <div class="editor-toolbar" role="group" aria-label="Mise en forme de la présentation">
-                            <button type="button" data-home-command="bold">Gras</button>
-                            <button type="button" data-home-command="italic">Italique</button>
-                            <button type="button" data-home-command="underline">Souligné</button>
-                            <button type="button" data-home-command="formatBlock" data-value="p">Paragraphe</button>
-                            <button type="button" data-home-command="formatBlock" data-value="h2">Titre</button>
-                            <button type="button" data-home-command="formatBlock" data-value="h3">Sous-titre</button>
-                            <button type="button" data-home-command="insertUnorderedList">Liste</button>
-                            <button type="button" data-home-command="insertOrderedList">Liste numérotée</button>
-                            <button type="button" data-home-command="justifyLeft">À gauche</button>
-                            <button type="button" data-home-command="justifyCenter">Centrer</button>
-                            <button type="button" data-home-command="justifyRight">À droite</button>
-                            <button type="button" data-home-command="justifyFull">Justifier</button>
-                            <button type="button" data-insert-image="accueil-editeur">Insérer une image</button>
-                        </div>
-                        <?php $imageEditorId = 'accueil-editeur'; require __DIR__ . '/../includes/admin/outils-image.php'; ?>
-                        <div id="accueil-editeur" class="prose editor-content" contenteditable="true" role="textbox" aria-label="Présentation sur l’accueil" aria-multiline="true"></div>
-                    </div>
-                    <p class="muted">Vous pouvez insérer une image avec le bouton ou la glisser à l’endroit souhaité dans le texte.</p>
-                    <label for="accueil-lien">Libellé du lien</label>
-                    <input id="accueil-lien" name="accueil_lien" maxlength="80" placeholder="Lire la page du mois" value="<?= e($text['accueil_lien']) ?>">
-                    <p class="muted">Le lien ouvre toujours cette page mensuelle.</p>
-                </fieldset>
             <?php endif; ?>
 
             <!-- ====================== TEXTE ET MISE EN FORME ====================== -->
@@ -285,6 +276,9 @@ require __DIR__ . '/_entete.php';
                 </label>
             <?php endif; ?>
             <textarea id="contenu-source" name="contenu" rows="16" required><?= e($text['contenu']) ?></textarea>
+            <?php if ($useJodit): ?>
+                <?php $editorHelpId = 'contenu-source'; require __DIR__ . '/../includes/admin/aide-editeur.php'; ?>
+            <?php endif; ?>
             <div id="rich-editor" hidden>
                 <div class="editor-toolbar" role="group" aria-label="Mise en forme du texte">
                     <?php if ($isMonthly): ?><button type="button" data-insert-image="editeur">Insérer une image</button><?php endif; ?>
@@ -306,11 +300,55 @@ require __DIR__ . '/_entete.php';
                 <?php endif; ?>
                 <div id="editeur" class="prose editor-content" contenteditable="true" role="textbox" aria-label="Texte à publier" aria-multiline="true"></div>
             </div>
-            <?php if ($isMonthly): ?>
-                <p class="muted">Insérez une image avec le bouton ou glissez-la à l’endroit souhaité. JPEG, PNG ou WebP, 15 Mo et 20 millions de pixels maximum par image ; 20 images au total dans les deux champs.</p>
+            <?php if ($isMonthly || $useJodit): ?>
+                <p class="muted">Insérez une image avec le bouton ou glissez-la à l’endroit souhaité. JPEG, PNG ou WebP, 15 Mo et 20 millions de pixels maximum par image ; 20 images au total dans les champs de rédaction.</p>
                 <div id="monthly-images" data-images="<?= e(json_encode(array_map(static fn(array $image, string $key): array => ['key' => $key, 'description' => $image['description'], 'url' => url('admin/image.php?texte=' . rawurlencode($id ?? '') . '&element=' . $key . '&v=' . (int) $text['version'])], array_values($text['images_integrees'] ?? []), array_keys($text['images_integrees'] ?? [])), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)) ?>"></div>
             <?php endif; ?>
             <?php if ($isMonthly): ?><p id="editor-status" role="status" aria-live="polite"></p><?php endif; ?>
+            <?php if ($isMonthly): ?>
+                <button class="button" type="button" data-monthly-preview="page">Prévisualiser la page complète</button>
+                </fieldset>
+            <?php endif; ?>
+            <?php if ($isMonthly): ?>
+                <!-- ====================== APERÇU SUR L’ACCUEIL ====================== -->
+                <fieldset class="editor-image">
+                    <legend>Aperçu sur l’accueil — De moi en mois</legend>
+                    <p class="muted">Cette présentation apparaît automatiquement pendant le mois choisi. Elle est indépendante du contenu de la page mensuelle.</p>
+                    <label for="accueil-titre">Titre de l’aperçu</label>
+                    <input id="accueil-titre" name="accueil_titre" maxlength="180" value="<?= e($text['accueil_titre']) ?>">
+                    <p class="muted">Si ce champ est vide, le titre de la page est utilisé.</p>
+                    <label for="accueil-texte">Texte de présentation</label>
+                    <textarea id="accueil-texte" name="accueil_texte" rows="5" maxlength="20000"><?= e($text['accueil_texte']) ?></textarea>
+            <?php if ($useJodit): ?>
+                <?php $editorHelpId = 'accueil-texte'; require __DIR__ . '/../includes/admin/aide-editeur.php'; ?>
+            <?php endif; ?>
+                    <div id="accueil-rich-editor" hidden>
+                        <div class="editor-toolbar" role="group" aria-label="Mise en forme de la présentation">
+                            <button type="button" data-home-command="bold">Gras</button>
+                            <button type="button" data-home-command="italic">Italique</button>
+                            <button type="button" data-home-command="underline">Souligné</button>
+                            <button type="button" data-home-command="formatBlock" data-value="p">Paragraphe</button>
+                            <button type="button" data-home-command="formatBlock" data-value="h2">Titre</button>
+                            <button type="button" data-home-command="formatBlock" data-value="h3">Sous-titre</button>
+                            <button type="button" data-home-command="insertUnorderedList">Liste</button>
+                            <button type="button" data-home-command="insertOrderedList">Liste numérotée</button>
+                            <button type="button" data-home-command="justifyLeft">À gauche</button>
+                            <button type="button" data-home-command="justifyCenter">Centrer</button>
+                            <button type="button" data-home-command="justifyRight">À droite</button>
+                            <button type="button" data-home-command="justifyFull">Justifier</button>
+                            <button type="button" data-insert-image="accueil-editeur">Insérer une image</button>
+                        </div>
+                        <?php $imageEditorId = 'accueil-editeur'; require __DIR__ . '/../includes/admin/outils-image.php'; ?>
+                        <div id="accueil-editeur" class="prose editor-content" contenteditable="true" role="textbox" aria-label="Présentation sur l’accueil" aria-multiline="true"></div>
+                    </div>
+                    <p class="muted">Vous pouvez insérer une image avec le bouton ou la glisser à l’endroit souhaité dans le texte.</p>
+                    <label for="accueil-lien">Libellé du lien</label>
+                    <input id="accueil-lien" name="accueil_lien" maxlength="80" placeholder="Découvrir le rendez-vous du mois" value="<?= e($text['accueil_lien']) ?>">
+                    <p class="muted">Le lien ouvre toujours cette page mensuelle.</p>
+                    <button class="button" type="button" data-monthly-preview="accueil">Prévisualiser l’accueil</button>
+                </fieldset>
+            <?php endif; ?>
+
             <?php if (in_array($category, ['microfictions', 'nouvelles', 'romans'], true)): ?>
                 <fieldset class="editor-archive">
                     <legend>Emplacement de publication</legend>
@@ -329,7 +367,7 @@ require __DIR__ . '/_entete.php';
             <?php endif; ?>
             <div class="editor-actions">
                 <button class="button button-dark" type="submit">Enregistrer le texte</button>
-                <button class="button" id="preview-button" type="button" hidden>Prévisualiser</button>
+                <?php if (!$isMonthly): ?><button class="button" id="preview-button" type="button" hidden>Prévisualiser</button><?php endif; ?>
                 <a class="text-link" href="<?= e(url('admin/index.php')) ?>">Retour à mes textes</a>
                 <?php if ($id !== null): ?>
                     <a class="text-link" href="<?= e(url('admin/supprimer.php?id=' . rawurlencode($id))) ?>">Supprimer ce texte</a>

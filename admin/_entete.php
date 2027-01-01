@@ -29,6 +29,10 @@
     <?php if (!empty($editorScript)): ?>
         <link rel="stylesheet" href="<?= e(ressource('assets/css/lecture.css')) ?>">
     <?php endif; ?>
+    <?php if (!empty($useJodit)): ?>
+        <link rel="stylesheet" href="<?= e(ressource('assets/vendor/jodit/jodit.css')) ?>">
+        <link rel="stylesheet" href="<?= e(ressource('assets/css/admin-jodit.css')) ?>">
+    <?php endif; ?>
     <link rel="stylesheet" href="<?= e(ressource('assets/css/admin.css')) ?>">
 </head>
 <body class="admin-body">
